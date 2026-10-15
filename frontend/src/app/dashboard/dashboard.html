@@ -1,0 +1,207 @@
+<div class="card-grid">
+    <mat-card class="form-card">
+        <mat-card-title class="center-text">
+            Configuration
+        </mat-card-title>
+        <mat-card-content>
+            <form-component (refrigerantSelected)="plotLogPh($event)" (ambAirUsed)="setAmbAirUsed($event)"
+                (ambAirUsage)="setAmbAirUsage($event)" (ambTemp)="setAmbTemp(false, $event)"
+                (evapTemp)="setEvapTemp($event)" (condTemp)="setCondTemp($event)" (superheat)="setSuperheat($event)"
+                (subcool)="setSubcool($event)" (compressorEfficiency)="setCompEff($event)"
+                (engineEfficiency)="setEngineEff($event)" (power)="calculateEnergyBalance($event)"
+                (powerType)="setPowerType($event)" (validationError)="removeRefCycleFromPlot($event)"></form-component>
+        </mat-card-content>
+    </mat-card>
+    <mat-card class="logph-card">
+        <logph-chart-component #chart></logph-chart-component>
+    </mat-card>
+    <mat-card class="scheme-card">
+        <mat-card-title>
+            Scheme
+        </mat-card-title>
+        <mat-card-content>
+            <img id="scheme" src="schema.png" alt="Refrigeration system scheme" class="scheme">
+        </mat-card-content>
+    </mat-card>
+    <mat-card class="split-card">
+        <div class="card-half left-half">
+            <mat-card-title class="center-text">
+                Energy Balance
+            </mat-card-title>
+            <mat-card-content>
+                <mat-list>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">Coefficient of Performance:</span>
+                            <span class="value">COP = {{ hasSourceSinkError ? '-' : COP }}</span>
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">Energy Efficiency Ratio:</span>
+                            <span class="value">EER = {{ hasSourceSinkError ? '-' : EER }}</span>
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">Massflow:</span>
+                            <span class="value">&#x1E41; = {{ hasSourceSinkError ? '-' : massflow }} kg/s</span>
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">Electrical Power Input:</span>
+                            <span class="value">P<sub>el</sub> = {{ hasSourceSinkError ? '-' : Pel }} kW</span>
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">System Heat Input:</span>
+                            <span class="value">Q<sub>0</sub> = {{ hasSourceSinkError ? '-' : Q0 }} kW</span>
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">System Heat Output:</span>
+                            <span class="value">Q<sub>C</sub> = {{ hasSourceSinkError ? '-' : QC }} kW</span>
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">Carnot Power Factor:</span>
+                            <span class="value">ε<sub>c</sub> = {{ hasSourceSinkError ? '-' : carnotPower }}</span>
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item>
+                        <div class="single-row">
+                            <span class="label">Carnot Grade:</span>
+                            <span class="value">η<sub>c</sub> = {{ hasSourceSinkError ? '-' : etaC}}</span>
+                        </div>
+                    </mat-list-item>
+                </mat-list>
+            </mat-card-content>
+        </div>
+        <div class="card-half right-half">
+            <mat-card-title class="center-text">
+                Refrigeration Circuit Points
+            </mat-card-title>
+            <mat-card-content>
+                <mat-list>
+                    <mat-list-item class="triple-row">
+                        <div class="single-row">
+                            <span class="label">Point 1</span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">h = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.h1 |
+                                number:'1.2-2') }} kJ/kg</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">p = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.p1 |
+                                number:'1.2-2') }} bar</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined){
+                            <span class="value">T = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.t1 |
+                                number:'1.2-2') }} °C</span>
+                            }
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item class="triple-row">
+                        <div class="single-row">
+                            <span class="label">Point 2</span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">h = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.h2 |
+                                number:'1.2-2') }} kJ/kg</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">p = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.p2 |
+                                number:'1.2-2') }} bar</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined){
+                            <span class="value">T = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.t2 |
+                                number:'1.2-2') }} °C</span>
+                            }
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item class="triple-row">
+                        <div class="single-row">
+                            <span class="label">Point 3</span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">h = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.h3 |
+                                number:'1.2-2') }} kJ/kg</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">p = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.p3 |
+                                number:'1.2-2') }} bar</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined){
+                            <span class="value">T = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.t3 |
+                                number:'1.2-2') }} °C</span>
+                            }
+                        </div>
+                    </mat-list-item>
+                    <mat-divider></mat-divider>
+                    <mat-list-item class="triple-row">
+                        <div class="single-row">
+                            <span class="label">Point 4</span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">h = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.h4 |
+                                number:'1.2-2') }} kJ/kg</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined) {
+                            <span class="value">p = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.p4 |
+                                number:'1.2-2') }} bar</span>
+                            }
+                        </div>
+                        <div class="single-row">
+                            <span class="label"></span>
+                            @if (refrigerator_circuit !== undefined){
+                            <span class="value">T = {{ hasSourceSinkError ? '-' : (refrigerator_circuit.t4 |
+                                number:'1.2-2') }} °C</span>
+                            }
+                        </div>
+                    </mat-list-item>
+                </mat-list>
+                <div class="export-wrapper">
+                    <button class="export-button" matIconButton (click)="runExport()"
+                        [disabled]="downloadDisabledTime() || downloadDisabled() " matTooltip="download all"
+                        aria-label="download all" matTooltipPosition="left" matTooltipClass="custom-tooltip">
+                        <mat-icon>download</mat-icon>
+                    </button>
+                    <span class="export-label">
+                        {{ downloadDisabled() ? 'check form entries...' : (downloadDisabledTime() ? 'Please wait...' :
+                        '') }}
+                    </span>
+                </div>
+            </mat-card-content>
+        </div>
+    </mat-card>
+</div>

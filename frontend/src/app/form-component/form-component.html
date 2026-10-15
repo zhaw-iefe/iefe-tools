@@ -1,0 +1,283 @@
+<form [formGroup]="form">
+    <mat-checkbox [formControl]="ambAirUsedControl">
+        <mat-label>System bound to ambient air</mat-label>
+    </mat-checkbox>
+    <mat-radio-group class="radio-group-source-or-sink">
+        <label [class.disabled-label]="ambAirUsageControl.disabled">
+            <input name="ambAirUsage" type="radio" [value]="'Source'" [formControl]="ambAirUsageControl" />
+            Air<sub>amb</sub>= Source
+        </label>
+        <label [class.disabled-label]="ambAirUsageControl.disabled">
+            <input name="ambAirUsage" type="radio" [value]="'Sink'" [formControl]="ambAirUsageControl" />
+            Air<sub>amb</sub> = Sink
+        </label>
+    </mat-radio-group>
+    <mat-form-field class="refrigerator-input">
+        <mat-label>Refrigerant</mat-label>
+        <mat-select [(value)]="selected" required (selectionChange)="get_refrigerant_by_id(selected)">
+            <mat-optgroup>natural</mat-optgroup>
+            @for (refrigerant of refrigerants; track refrigerant) {
+            @if (refrigerant.natural) {
+            <mat-option [value]="refrigerant.id">{{refrigerant.name}}{{refrigerant.suffix}}</mat-option>
+            }
+            }
+            <mat-optgroup>synthetic</mat-optgroup>
+            @for (refrigerant of refrigerants; track refrigerant) {
+            @if (!refrigerant.natural) {
+            <mat-option [value]="refrigerant.id">{{refrigerant.name}}</mat-option>
+            }
+            }
+        </mat-select>
+    </mat-form-field>
+    <mat-label [class.disabled-label]="ambTempControl.disabled" [class.cross-field-error-label]="
+            ambTempControl.hasError('required') ||
+            ambTempControl.hasError('min') ||
+            ambTempControl.hasError('max')
+        ">Ambient temperature
+        @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source'){
+        <mat-hint>(Source)</mat-hint>
+        }
+        @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink'){
+        <mat-hint>(Sink)</mat-hint>
+        }
+    </mat-label>
+    <div class="slider-row">
+        <div class="slider-controls">
+            <mat-slider [min]="minAmbT" [max]="maxAmbT">
+                <input matSliderThumb [formControl]="ambTempControl" [value]="ambTempControl.value || 0"
+                    (valueChange)="onAmbSliderChange($event)">
+            </mat-slider>
+            <mat-form-field>
+                <input matInput type="number" [min]="minAmbT" [max]="maxAmbT" [formControl]="ambTempControl">
+                <span matSuffix class="unit">°C</span>
+            </mat-form-field>
+
+            <!-- Info Button Start -->
+            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink') {
+            <button class="input-button-icon" matIconButton matTooltip="Sink = ambient air. Enter ambient air temperature, and the actual condensation temperature
+                        of the refrigerant will be calculated." matTooltipPosition="right"
+                matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source') {
+            <button class="input-button-icon" matIconButton matTooltip="Source = ambient air. Enter ambient air temperature, and the actual evaporation temperature
+            of the refrigerant will be calculated." matTooltipPosition="right" matTooltipClass="custom-tooltip">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            @if (!ambAirUsedControl.value) {
+            <button class="input-button-icon" matIconButton matTooltip="System not bound to ambient air."
+                matTooltipPosition="right" matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            <!-- Info Button End -->
+        </div>
+        <div class="slider-row-error-container">
+            <!-- Error Start -->
+            @if (ambTempControl.hasError('required')) {
+            <mat-error class="slider-row-error">Ambient temperature is required</mat-error>
+            }
+            @if (ambTempControl.hasError('min')) {
+            <mat-error class="slider-row-error">Minimal ambient temperature = {{minAmbT}}°C</mat-error>
+            }
+            @if (ambTempControl.hasError('max')) {
+            <mat-error class="slider-row-error">Maximal ambient temperature = {{maxAmbT}}°C</mat-error>
+            }
+            <!-- Error End -->
+        </div>
+
+    </div>
+    <mat-label [class.cross-field-error-label]="
+            showSourceLessThanSinkError() ||
+            evapTempControl.hasError('required') ||
+            evapTempControl.hasError('min') ||
+            evapTempControl.hasError('max')
+        ">Evaporation temperature</mat-label>
+    <div class="slider-row">
+        <div class="slider-controls">
+            <mat-slider [min]="minEvapT" [max]="maxEvapT">
+                <input matSliderThumb [formControl]="evapTempControl" [value]="evapTempControl.value || 0"
+                    (valueChange)="onEvapSliderChange($event)" (pointerup)="evapEmit()">
+            </mat-slider>
+            <mat-form-field [class.cross-field-error]="showSourceLessThanSinkError()">
+                <input matInput type="number" [min]="minEvapT" [max]="maxEvapT" [formControl]="evapTempControl"
+                    (change)="evapEmit()">
+                <span matSuffix class="unit">°C</span>
+            </mat-form-field>
+
+            <!-- Info Button Start -->
+            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink') {
+            <button class="input-button-icon" matIconButton
+                matTooltip="Enter evaporation temperature of the refrigerant." matTooltipPosition="right"
+                matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source') {
+            <button class="input-button-icon" matIconButton
+                matTooltip="Evaporation temperature = ambient temperature - heat transfer degree ({{airHeatTransferDegree}}K) - superheat"
+                matTooltipPosition="right" matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            @if (!ambAirUsedControl.value) {
+            <button class="input-button-icon" matIconButton
+                matTooltip="Enter evaporation temperature of the refrigerant." matTooltipPosition="right"
+                matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            <!-- Info Button End -->
+        </div>
+        <div class="slider-row-error-container">
+            <!-- Error Start -->
+            @if (evapTempControl.hasError('required')) {
+            <mat-error class="slider-row-error">Evaporation temperature is required</mat-error>
+            }
+            @if (evapTempControl.hasError('min')) {
+            <mat-error class="slider-row-error">Minimal evaporation temperature = {{minEvapT}}°C</mat-error>
+            }
+            @if (evapTempControl.hasError('max')) {
+            <mat-error class="slider-row-error">Maximum evaporation temperature = {{maxEvapT}}°C</mat-error>
+            }
+            <!-- Error End -->
+        </div>
+
+    </div>
+    <mat-label [class.cross-field-error-label]="
+            showSourceLessThanSinkError() ||
+            condTempControl.hasError('required') ||
+            condTempControl.hasError('min') ||
+            condTempControl.hasError('max')
+        ">Condensation temperature</mat-label>
+    <div class="slider-row">
+        <div class="slider-controls">
+            <mat-slider [min]="minCondT" [max]="maxCondT">
+                <input matSliderThumb [formControl]="condTempControl" [value]="condTempControl.value || 0"
+                    (valueChange)="onCondSliderChange($event)" (pointerup)="condEmit()">
+            </mat-slider>
+            <mat-form-field [class.cross-field-error]="showSourceLessThanSinkError()">
+                <input matInput type="number" [min]="minCondT" [max]="maxCondT" [formControl]="condTempControl"
+                    (change)="condEmit()">
+                <span matSuffix class="unit">°C</span>
+            </mat-form-field>
+            <!-- Info Button Start -->
+            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink') {
+            <button class="input-button-icon" matIconButton
+                matTooltip="Condensation temperature = ambient temperature + heat transfer degree ({{airHeatTransferDegree}}K) + subcool"
+                matTooltipPosition="right" matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source') {
+            <button class="input-button-icon" matIconButton
+                matTooltip="Enter condensation temperature of the refrigerant." matTooltipPosition="right"
+                matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            @if (!ambAirUsedControl.value) {
+            <button class="input-button-icon" matIconButton
+                matTooltip="Enter condensation temperature of the refrigerant." matTooltipPosition="right"
+                matTooltipClass="custom-tooltip" aria-label="info icon">
+                <mat-icon>info</mat-icon>
+            </button>
+            }
+            <!-- Info Button End -->
+        </div>
+        <div class="slider-row-error-container">
+            <!-- Error Start -->
+            @if (condTempControl.hasError('required')) {
+            <mat-error class="slider-row-error">Condensation temperature is required</mat-error>
+            }
+            @if (condTempControl.hasError('min')) {
+            <mat-error class="slider-row-error">Minimal condensation temperature = {{minCondT}}°C</mat-error>
+            }
+            @if (condTempControl.hasError('max')) {
+            <mat-error class="slider-row-error">Maximum condensation temperature = {{maxCondT}}°C</mat-error>
+            }
+
+            <!-- Error End -->
+        </div>
+    </div>
+    <div class="form-error-container">
+        @if (showSourceLessThanSinkError()) {
+        <mat-error>Evaporation temperature must be lower than condensation temperature.</mat-error>
+        }
+    </div>
+    <mat-form-field class="number-inputs">
+        <mat-label>Superheating</mat-label>
+        <input matInput [min]="minSuperheat" [max]="maxSuperheat" type="number" [formControl]="superheatControl"
+            [value]="superheatControl.value">
+        <span matSuffix class="unit">°C</span>
+        @if (superheatControl.hasError('min')) {
+        <mat-error>Minimal superheat = 0°C</mat-error>
+        }
+        @if (superheatControl.hasError('max')) {
+        <mat-error>Maximum superheat = 15°C</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field class="number-inputs">
+        <mat-label>Subcooling</mat-label>
+        <input matInput [min]="minSubcool" [max]="maxSubcool" type="number" [formControl]="subcoolControl"
+            [value]="subcoolControl.value">
+        <span matSuffix class="unit">°C</span>
+        @if (subcoolControl.hasError('min')) {
+        <mat-error>Min. subcool = 0°C</mat-error>
+        }
+        @if (subcoolControl.hasError('max')) {
+        <mat-error>Maximum subcool = 15°C</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field class="number-inputs">
+        <mat-label>Isentropic compressor efficiency</mat-label>
+        <input matInput [min]="minCompressEff" [max]="maxCompressEff" type="text" [formControl]="compressorEffControl"
+            [value]="compressorEffControl.value">
+        @if (compressorEffControl.hasError('min')) {
+        <mat-error>Minimal isentropic efficiency = 0.1</mat-error>
+        }
+        @if (compressorEffControl.hasError('max')) {
+        <mat-error>Maximum isentropic efficiency = 1</mat-error>
+        }
+        @if (compressorEffControl.hasError('notNumber')) {
+        <mat-error> Isentropic efficiency must be a number</mat-error>
+        }
+    </mat-form-field>
+    <mat-radio-group>
+        <label>
+            <input name="powerType" type="radio" [value]="'Q0'" [formControl]="powerTypeControl" />
+            Q<sub>0</sub> (cooling power)
+        </label>
+        <label>
+            <input name="powerType" type="radio" [value]="'QC'" [formControl]="powerTypeControl" />
+            Q<sub>C</sub> (heating power)
+        </label>
+    </mat-radio-group>
+    <mat-form-field class="number-inputs">
+        <mat-label>Power</mat-label>
+        <input matInput [min]="minPower" type="text" [formControl]="powerControl" [value]="powerControl.value">
+        <span matSuffix class="unit">kW</span>
+        @if (powerControl.hasError('min')) {
+        <mat-error>Min. power = {{minPower}}</mat-error>
+        }
+        @if (powerControl.hasError('notNumber')) {
+        <mat-error>power must be a number</mat-error>
+        }
+    </mat-form-field>
+    <mat-form-field class="number-inputs">
+        <mat-label>Engine efficiency</mat-label>
+        <input matInput [min]="minEngineEff" [max]="maxEngineEff" type="text" [formControl]="engineEffControl"
+            [value]="engineEffControl.value">
+        @if (engineEffControl.hasError('min')) {
+        <mat-error>Minimal engine efficiency = 0.1</mat-error>
+        }
+        @if (engineEffControl.hasError('max')) {
+        <mat-error>Maximum engine efficiency = 1</mat-error>
+        }
+        @if (engineEffControl.hasError('notNumber')) {
+        <mat-error> Engine efficiency must be a number</mat-error>
+        }
+    </mat-form-field>
+</form>

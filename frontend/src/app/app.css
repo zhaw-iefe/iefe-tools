@@ -1,0 +1,144 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+.app-shell {
+  height: 100vh;
+}
+
+.shell-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.page-content {
+  flex: 1 0 auto;
+  min-width: 0;
+  display: block
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.sidenav {
+  width: 260px;
+  background: #faf9fd;
+  color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidenav-header {
+  padding: 1.25rem 1.5rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #1a1b1f;
+}
+
+mat-nav-list {
+  padding-top: 0.5rem;
+}
+
+.nav-item-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+.nav-link mat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  height: 24px;
+  width: 24px;
+}
+
+.nav-item-name {
+  line-height: 1;
+  font-size: 1.3rem;
+}
+
+
+
+.sidenav-footer {
+  margin-top: auto;
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  color: #94a3b8;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+.footer {
+  min-height: 80px;
+  height: 80px;;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  padding: 10px 20px;
+  box-sizing: border-box;
+}
+
+router-outlet + * {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+
+@media (max-width: 1000px) {
+    .footer {
+        height: 150px;
+        min-height: 150px;
+        text-align: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0;
+    }
+
+    mat-toolbar footer mat-primary mat-toolbar-single-row {
+      padding: 0 !important;
+    }
+}
+
+@media (max-width: 375px) {
+    .footer {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+        padding: 0 !important;
+    }
+}

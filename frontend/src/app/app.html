@@ -1,0 +1,44 @@
+<mat-sidenav-container class="app-shell">
+  <mat-sidenav #sidenav mode="over" closed class="sidenav">
+    <div class="sidenav-header">
+      IEFE Tools
+    </div>
+
+    <mat-nav-list>
+      @for (item of menuItems; track item) {
+      <a mat-list-item routerLink="{{item.route}}" routerLinkActive="active" class="nav-link">
+        <div class="nav-item-content">
+          <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+          <span class="nav-item-name">{{ item.name }}</span>
+        </div>
+      </a>
+      }
+    </mat-nav-list>
+
+    <div class="sidenav-footer">
+      v1.0.0
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <mat-toolbar color="primary">
+      <button matIconButton (click)="toggleSidenav()" matTooltip="menu" aria-label="open menu" matTooltipPosition="left"
+        matTooltipClass="custom-tooltip">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="spacer"></span>
+      <span class="spacer">{{ selectedItemName }}</span>
+      <a href="https://www.zhaw.ch/de/engineering/institute-zentren/iefe" target="_blank" rel="noopener">
+        <img src="zhaw_rgb_logo_zhaw_blau.png" alt="logo" height="50px">
+      </a>
+    </mat-toolbar>
+
+    <div class="page-wrapper">
+      <main class="page-content">
+        <router-outlet></router-outlet>
+      </main>
+      <app-footer class="footer" container-background-color="primary"></app-footer>
+    </div>
+    
+  </mat-sidenav-content>
+</mat-sidenav-container>

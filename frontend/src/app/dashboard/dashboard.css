@@ -1,0 +1,624 @@
+/* ==========================================================================
+   HOST
+   ========================================================================== */
+
+/* Make the component fill the available parent area. */
+:host {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ==========================================================================
+   GENERAL
+   ========================================================================== */
+
+
+/* Center headings that use the .center-text class. */
+h3 {
+  width: 100%;
+  text-align: center;
+}
+
+.center-text {
+  text-align: center;
+}
+
+
+/* ==========================================================================
+   MAIN CARD GRID
+   ========================================================================== */
+
+/*
+ * Three-column layout:
+ * - Configuration: 1 column
+ * - Log-pH chart:   2 columns
+ * - Scheme:         1 column
+ * - Results:        2 columns
+ */
+
+.card-grid {
+  display: grid;
+  width: 100%;
+
+  grid-template-columns: 1fr 2fr;
+  grid-template-areas:
+
+    "form    log-ph"
+    "scheme  splitcard";
+
+  grid-auto-rows: auto;
+
+  gap: 20px;
+  padding: 20px;
+
+  box-sizing: border-box;
+  background: rgb(231, 242, 248);
+}
+
+
+/* ==========================================================================
+   MATERIAL CARDS
+   ========================================================================== */
+
+/* Cards fill their grid cell. */
+mat-card {
+  width: 100%;
+  margin: 0 !important;
+  padding-top: 16px;
+  box-sizing: border-box;
+}
+
+/* Card title styling. */
+.mat-mdc-card-title {
+  padding-bottom: 16px;
+  font-size: 20px;
+}
+
+
+/* ==========================================================================
+   GRID CARD POSITIONS
+   ========================================================================== */
+
+/* Configuration card occupies one grid column. */
+.form-card {
+  grid-area: form;
+  align-items: center;
+}
+
+/* Log-pH chart occupies two grid columns. */
+.logph-card {
+  grid-area: log-ph;
+  align-items: center;
+}
+
+/* Scheme card occupies one grid column. */
+.scheme-card {
+  grid-area: scheme;
+  align-items: center;
+}
+
+/* Results card occupies two grid columns. */
+.split-card {
+  grid-area: splitcard;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  align-items: stretch;
+  position: relative;
+}
+
+
+/* ==========================================================================
+   CHART
+   ========================================================================== */
+
+/*
+ * Make sure the chart component can use the full width and height
+ * of the card without overflowing its grid cell.
+ */
+logph-chart-component {
+  display: block;
+  width: 99%;
+  height: 99%;
+  min-width: 0;
+}
+
+
+/* ==========================================================================
+   SCHEME IMAGE
+   ========================================================================== */
+
+.scheme {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  height: auto;
+}
+
+
+/* ==========================================================================
+   SPLIT CARD
+   ========================================================================== */
+
+/* Common styling for both halves of the results card. */
+.card-half {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Left side of the results card. */
+.left-half {
+  position: relative;
+  padding-right: 16px;
+}
+
+/*
+ * Vertical divider between Energy Balance and
+ * Refrigeration Circuit Points.
+ */
+.left-half::after {
+  content: "";
+
+  position: absolute;
+  top: 5%;
+  right: 0;
+
+  width: 1px;
+  height: 90%;
+
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+/* Spacing on the right side of the split card. */
+.right-half {
+  padding-left: 16px;
+}
+
+
+/* ==========================================================================
+   LISTS
+   ========================================================================== */
+
+mat-list {
+  width: 98%;
+}
+
+
+/*
+ * Compact Material list items.
+ *
+ * Angular Material MDC list items have a default minimum height,
+ * so explicitly override it here.
+ */
+mat-list-item {
+  height: 41px !important;
+  min-height: 41px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+
+
+/*
+ * Triple rows contain three .single-row elements:
+ *
+ *   Point 1   h = ...
+ *             p = ...
+ *             T = ...
+ *
+ * The fixed height provides enough vertical space for all three.
+ */
+.triple-row {
+  height: 90px !important;
+  min-height: 90px !important;
+}
+
+
+/* ==========================================================================
+   LIST ROW CONTENT
+   ========================================================================== */
+
+.single-ref-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.single-row {
+  display: flex;
+  justify-content: space-between;
+
+  width: 100%;
+  min-width: 0;
+
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+
+
+.single-row .label {
+  flex-shrink: 0;
+  width: 200px;
+}
+
+.single-row .value {
+  width: 125px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* Refrigerant name is slightly more prominent. */
+.ref-label {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+
+/*
+ * Keep calculated values together instead of allowing units
+ * to wrap onto a separate line.
+ */
+.value {
+  white-space: nowrap;
+}
+
+
+/* 
+ * Keep the three values in a triple row starting at exactly
+ * the same horizontal position while retaining space-between.
+ */
+.triple-row .single-row {
+  display: flex;
+  justify-content: space-between;
+
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/*
+ * Reserve the same width for the label column on all three rows.
+ * This makes h, p and T start at the same horizontal position.
+ */
+.triple-row .label {
+  width: 70px;
+  flex-shrink: 0;
+}
+
+.triple-row .value {
+  width: 150px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+
+
+/* ==========================================================================
+   EXPORT BUTTON
+   ========================================================================== */
+
+.export-wrapper {
+  display: inline-flex;
+  float: right;
+
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 0;
+  margin-right: 8px;
+}
+
+
+/* "Please wait..." message next to the download button. */
+.export-label {
+  font-size: 18px;
+  white-space: nowrap;
+  color: #666;
+}
+
+
+/*
+ * Compact download button.
+ *
+ * matIconButton has a larger default Material touch target,
+ * so these dimensions explicitly reduce the visual size.
+ */
+.export-button {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+}
+
+
+/* Reduce the download icon proportionally. */
+.export-button mat-icon {
+  width: 22px;
+  height: 22px;
+
+  font-size: 22px;
+  line-height: 22px;
+}
+
+
+/* ==========================================================================
+   TOOLTIP
+   ========================================================================== */
+
+/*
+ * The tooltip class is assigned through:
+ *
+ * matTooltipClass="custom-tooltip"
+ *
+ * Angular Material renders tooltips in an overlay, so ::ng-deep
+ * may be necessary when this CSS is inside a component stylesheet.
+ */
+::ng-deep .custom-tooltip {
+  padding: 4px 6px !important;
+  font-size: 11px !important;
+}
+
+
+/* ==========================================================================
+   RESPONSIVE — TABLET / SMALL DESKTOP
+   ========================================================================== */
+
+@media (max-width: 1300px) {
+
+  /* ------------------------------------------------------------------------
+     MAIN GRID
+     ------------------------------------------------------------------------ */
+
+  .card-grid {
+    grid-template-columns: 1fr 1fr;
+
+    grid-template-areas:
+      "form splitcard"
+      "log-ph log-ph"
+      "log-ph log-ph"
+      "scheme scheme";
+
+    gap: 16px;
+    padding: 16px;
+  }
+
+
+  /* ------------------------------------------------------------------------
+     CARD min-heights
+     ------------------------------------------------------------------------ */
+
+  .logph-card {
+    min-height: 800px;
+  }
+
+  .split-card {
+    grid-template-columns: 1fr;
+    min-height: 650px;
+  }
+
+
+  /* ------------------------------------------------------------------------
+     SPLIT CARD
+     ------------------------------------------------------------------------ */
+
+  /*
+   * Add a horizontal divider between the two sections.
+   */
+  .left-half {
+    padding-right: 12px;
+    padding-left: 12px;
+    padding-bottom: 16px;
+  }
+
+  .left-half::after {
+    top: auto;
+    left: 4%;
+    right: 4%;
+    bottom: 3%;
+
+    width: auto;
+    height: 1px;
+
+    background-color: rgba(0, 0, 0, 0.12);
+  }
+
+  .right-half {
+    margin-top: auto;
+    padding-left: 0;
+    padding-top: 16px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+
+  /* ------------------------------------------------------------------------
+     LISTS
+     ------------------------------------------------------------------------ */
+
+  mat-list {
+    width: 100%;
+  }
+
+  mat-list-item {
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+
+
+  /* ------------------------------------------------------------------------
+     TYPOGRAPHY
+     ------------------------------------------------------------------------ */
+
+  .single-row {
+    font-size: 17px;
+  }
+
+  .ref-label {
+    font-size: 18px;
+  }
+
+  .triple-row .single-row {
+    font-size: 17px;
+  }
+
+
+  /* ------------------------------------------------------------------------
+     TRIPLE ROW
+     ------------------------------------------------------------------------ */
+
+  .triple-row {
+    height: 100px !important;
+    min-height: 100px !important;
+  }
+
+  .triple-row .label {
+    width: 65px;
+  }
+
+  .triple-row .value {
+    width: 140px;
+  }
+
+
+  /* ------------------------------------------------------------------------
+     SCHEME
+     ------------------------------------------------------------------------ */
+
+  .scheme {
+    max-height: 280px;
+  }
+}
+
+
+/*
+* Only change the grid to one column
+*/
+
+@media (max-width: 855px) {
+  /* ------------------------------------------------------------------------
+     MAIN GRID
+     ------------------------------------------------------------------------ */
+
+  .card-grid {
+    grid-template-columns: 1fr;
+
+    grid-template-areas:
+      "form"
+      "log-ph"
+      "log-ph"
+      "splitcard"
+      "scheme";
+
+    gap: 16px;
+    padding: 16px;
+  }
+
+
+  /* ------------------------------------------------------------------------
+     SPLIT CARD
+     ------------------------------------------------------------------------ */
+  .split-card {
+    grid-template-columns: 1fr;
+    min-height: 700px;
+  }
+
+
+  .left-half {
+    padding-right: 12px;
+    padding-left: 12px;
+    padding-bottom: 16px;
+  }
+
+  .left-half::after {
+    top: auto;
+    left: 4%;
+    right: 4%;
+    bottom: 2%;
+
+    width: auto;
+    height: 1px;
+
+    background-color: rgba(0, 0, 0, 0.12);
+  }
+
+  .right-half {
+    margin-top: auto;
+    padding-left: 0;
+    padding-top: 25px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+}
+
+
+/*
+* Reduce the font size, ...
+*/
+
+@media (max-width: 460px) {
+  /* ------------------------------------------------------------------------
+     MAIN GRID
+     ------------------------------------------------------------------------ */
+
+  .card-grid {
+    grid-template-columns: 1fr;
+
+    grid-template-areas:
+      "form"
+      "log-ph"
+      "log-ph"
+      "splitcard"
+      "scheme";
+
+    gap: 16px;
+    padding: 16px;
+  }
+
+
+  /* TODO finish styling */
+  /* ------------------------------------------------------------------------
+     TYPOGRAPHY
+     ------------------------------------------------------------------------ */
+
+  .single-row .label {
+    flex-shrink: 0;
+    width: 120px;
+  }
+
+  .single-row .value {
+    width: 100px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+
+  .single-row {
+    font-size: 13px;
+  }
+
+  .ref-label {
+    font-size: 13px;
+  }
+
+
+  .triple-row .single-row {
+    font-size: 13px;
+  }
+
+
+
+  .right-half {
+    margin-top: auto;
+    padding-left: 0;
+    padding-top: 16px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+}

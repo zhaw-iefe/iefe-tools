@@ -1,0 +1,358 @@
+/* ==========================================================================
+   FORM LAYOUT
+   ========================================================================== */
+
+/*
+ * Main form container.
+ *
+ * The form is limited to a reasonable width while remaining responsive.
+ * Horizontal padding prevents fields from touching the card edges.
+ */
+form {
+    width: min(100%, 900px);
+    margin: 0 auto;
+    padding: 0 12px;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+
+/* ==========================================================================
+   LABELS
+   ========================================================================== */
+
+/* Default form label size */
+mat-label {
+    font-size: 18px;
+    font-weight: 400;
+    /* todo change this for checkbox, evap, cond and power */
+}
+
+/* Labels for disabled controls. */
+.disabled-label {
+    color: lightgray;
+}
+
+
+/* ==========================================================================
+   INPUTS
+   ========================================================================== */
+
+/*
+ * Numeric inputs are intentionally compact.
+ * The flex/grid layout should control their final width where possible.
+ */
+.number-input {
+    width: 10%;
+    min-width: 20px;
+    max-width: 100px;
+}
+
+/* Standard input styling. */
+input {
+    border: 1px solid #ccc;
+    border-radius: 0;
+    transition: border-color 0.1s, box-shadow 0.1s;
+}
+
+/* Material form-field labels. */
+mat-form-field mat-label {
+    font-size: 18px;
+    font-weight: 430;
+}
+
+/* Material input text. */
+.mat-mdc-form-field-input-control.mdc-text-field__input {
+    font-size: 17px;
+}
+
+/* Material select options. */
+mat-option {
+    font-size: 17px;
+}
+
+
+/* ==========================================================================
+   UNITS
+   ========================================================================== */
+
+/* Units such as °C, bar, kW, kg/s, etc. */
+.unit {
+    padding-right: 10px;
+    font-size: 17px;
+}
+
+
+/* ==========================================================================
+   SLIDERS
+   ========================================================================== */
+
+mat-slider {
+    width: 70%;
+}
+
+/* Container for a slider and its numeric input. */
+.slider-row {
+    width: 100%;
+    margin-top: 4px;
+    margin-bottom: 18px;
+}
+
+/* Slider + input control layout. */
+.slider-controls {
+    display: flex;
+    width: 100%;
+    gap: 5px;
+    align-items: center;
+}
+
+/* Slider takes all available horizontal space. */
+.slider-controls mat-slider {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* Numeric input beside the slider. */
+.slider-controls mat-form-field {
+    flex: 0 0 130px;
+}
+
+
+/* ==========================================================================
+   RADIO BUTTONS
+   ========================================================================== */
+
+mat-radio-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: fit-content;
+  padding: 3px;
+  padding-bottom: 5px;
+}
+
+mat-radio-group label {
+  font-size: 16px;
+  padding-bottom: 0;
+}
+
+
+
+/* ==========================================================================
+   CHECKBOXES
+   ========================================================================== */
+
+/* Slight spacing below checkbox controls. */
+.mat-mdc-checkbox {
+    padding-bottom: 8px !important;
+}
+
+
+/* ==========================================================================
+   ERROR MESSAGES
+   ========================================================================== */
+
+/* Standard Material validation error. */
+mat-error {
+    color: #ba1a1a;
+    font-size: 17px;
+    line-height: 18px;
+    padding-bottom: 4px;
+}
+
+
+/*
+ * Container used to reserve space for form-level errors.
+ *
+ * Keeping a fixed height prevents the form from jumping vertically
+ * when an error appears or disappears.
+ */
+.form-error-container {
+    height: 26px;
+    margin-top: -28px;
+    padding-bottom: 16px;
+    position: relative;
+}
+
+
+/* Form-level error message. */
+.form-error {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    display: block;
+
+    color: #ba1a1a;
+    font-size: 17px;
+    line-height: 18px;
+}
+
+
+/*
+ * Error container below slider controls.
+ */
+.slider-row-error-container {
+    width: 100%;
+    height: 10px;
+    position: relative;
+    margin-top: -12px;
+}
+
+
+/* Slider validation error. */
+.slider-row-error {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    margin: 0;
+}
+
+
+/* ==========================================================================
+   INPUT GROUPS
+   ========================================================================== */
+
+.number-inputs {
+    width: 100%;
+}
+
+.refrigerator-input {
+    width: 100%;
+}
+
+
+/* ==========================================================================
+   ICON BUTTONS
+   ========================================================================== */
+
+/*
+ * Align an icon button with the bottom of a form field.
+ */
+.input-button-icon {
+    margin-bottom: 16px;
+}
+
+
+/* ==========================================================================
+   CROSS-FIELD VALIDATION
+   ========================================================================== */
+
+/* Error text for cross-field validation. */
+.cross-field-error-label {
+    color: #ba1a1a !important;
+}
+
+
+/* Error color for units belonging to an invalid field. */
+.cross-field-error .unit {
+    color: #ba1a1a !important;
+}
+
+
+/* Input caret color when a cross-field error is active. */
+.cross-field-error input {
+    caret-color: #ba1a1a;
+}
+
+
+/*
+ * Angular Material MDC filled form field.
+ *
+ * Override the active indicator so the entire field consistently
+ * uses the validation error color.
+ */
+.cross-field-error .mdc-text-field {
+    border-bottom-color: #ba1a1a !important;
+
+    --mdc-filled-text-field-active-indicator-color: #ba1a1a !important;
+    --mdc-filled-text-field-hover-active-indicator-color: #ba1a1a !important;
+    --mdc-filled-text-field-focus-active-indicator-color: #ba1a1a !important;
+}
+
+
+
+
+
+/* =========================================================
+    Very narrow phones
+    ========================================================= */
+/*
+@media (max-width: 850px) {
+
+    .mat-mdc-card-content {
+        width: 95%;
+        max-width: none;
+        box-sizing: border-box;
+        margin: 0 auto;
+    }
+
+    form {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        padding: 0 6px;
+        box-sizing: border-box;
+    }
+
+    mat-label {
+        font-size: 13px;
+    }
+
+    mat-checkbox mat-label {
+        font-size: 13px;
+    }
+
+    mat-radio-group {
+        gap: 6px 12px;
+    }
+
+    mat-radio-group label {
+        font-size: 13px;
+    }
+
+    mat-radio-group input[type="radio"] {
+        width: 15px;
+        height: 15px;
+    }
+
+    .slider-controls {
+        gap: 1px;
+    }
+
+    .slider-row mat-form-field {
+        flex: 0 0 105px;
+        width: 105px;
+        max-width: 105px;
+    }
+
+    .slider-row mat-form-field input,
+    .number-inputs input {
+        font-size: 13px;
+    }
+
+    .slider-row .unit,
+    .number-inputs .unit {
+        font-size: 12px;
+    }
+
+    .slider-row .input-button-icon {
+        transform: scale(0.75);
+        margin: 0 -4px;
+    }
+
+    .slider-row-error {
+        font-size: 10px;
+        line-height: 13px;
+    }
+
+    .form-error-container {
+        min-height: 26px;
+    }
+
+}*/
+
