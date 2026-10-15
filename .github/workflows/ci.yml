@@ -38,7 +38,7 @@ jobs:
         run: bash scripts/build-release.sh
 
       - name: Validate FastAPI imports
-        working-directory: backend
+        working-directory: backend/app
         env:
           APP_ENV: development
         run: python -c "from main import app; print(app.title)"
