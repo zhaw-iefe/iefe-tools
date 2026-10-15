@@ -3,9 +3,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-FRONTEND_DIR="$ROOT_DIR/cool-frontend"
-STATIC_DIR="$ROOT_DIR/cool-backend/static"
-BUILD_DIR="$FRONTEND_DIR/dist/cool-frontend/browser"
+FRONTEND_DIR="$ROOT_DIR/frontend"
+STATIC_DIR="$ROOT_DIR/backend/static"
+BUILD_DIR="$FRONTEND_DIR/dist/frontend/browser"
 
 echo "==> Installing frontend dependencies"
 cd "$FRONTEND_DIR"
