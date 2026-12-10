@@ -55,8 +55,11 @@ jobs:
         run: |
           mkdir release-build
 
-          # FastAPI application directly into release root
-          cp -a backend/app/. release-build/
+          # FastAPI application without Python cache files
+          rsync -a \
+            --exclude='__pycache__/' \
+            --exclude='*.py[cod]' \
+            backend/app/ release-build/
 
           # Python dependencies
           cp backend/requirements.txt release-build/requirements.txt
@@ -71,6 +74,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
+
+          find . -type d -name "__pycache__" -prune -exec rm -rf {} +
+          find . -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
 
           git add .
 
