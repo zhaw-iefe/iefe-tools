@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 FRONTEND_DIR="$ROOT_DIR/frontend"
-STATIC_DIR="$ROOT_DIR/backend/static"
+STATIC_DIR="$ROOT_DIR/backend/app/static"
 BUILD_DIR="$FRONTEND_DIR/dist/frontend/browser"
 
 echo "==> Installing frontend dependencies"
