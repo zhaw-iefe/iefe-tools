@@ -50,7 +50,7 @@ jobs:
         run: ruff check backend/app
 
       - name: Python Type Check
-        run: mypy backend/app
+        run: py -3.12 -m mypy --explicit-package-bases --config-file pyproject.toml backend/app
 
       # Build Angular and prepare FastAPI static files
       - name: Build Angular and prepare FastAPI static files
