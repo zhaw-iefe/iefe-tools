@@ -10,7 +10,6 @@ from fastapi.responses import Response
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from models.report_model import PNG_PREFIX, PdfRequest
 from weasyprint import HTML
-from weasyprint.urls import URLFetcher, URLFetcherResponse
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -30,35 +29,35 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_URL_LENGTH = 5 * 1024 * 1024
 
 
-class PNGOnlyURLFetcher(URLFetcher):
+def safe_url_fetcher(url, *args, **kwargs):
     """Allow only base64-encoded PNG data URLs."""
 
-    def fetch(self, url: str, headers=None) -> URLFetcherResponse:
-        if not isinstance(url, str) or not url.startswith(PNG_PREFIX):
-            raise ValueError("Resource type not allowed")
+    if not isinstance(url, str) or not url.startswith(PNG_PREFIX):
+        raise ValueError("Resource type not allowed")
 
-        if len(url) > MAX_URL_LENGTH:
-            raise ValueError("PNG data URL too large")
+    if len(url) > MAX_URL_LENGTH:
+        raise ValueError("PNG data URL too large")
 
-        try:
-            header, encoded = url.split(",", 1)
+    try:
+        header, encoded = url.split(",", 1)
 
-            if header.lower() != "data:image/png;base64":
-                raise ValueError("PNG must be base64 encoded")
+        if header.lower() != "data:image/png;base64":
+            raise ValueError("PNG must be base64 encoded")
 
-            image_data = base64.b64decode(encoded, validate=True)
+        image_data = base64.b64decode(encoded, validate=True)
 
-            if not image_data.startswith(PNG_SIGNATURE):
-                raise ValueError("Invalid PNG image")
+        if not image_data.startswith(PNG_SIGNATURE):
+            raise ValueError("Invalid PNG image")
 
-        except (ValueError, binascii.Error) as exc:
-            raise ValueError("Invalid PNG data URL") from exc
+    except (ValueError, binascii.Error) as exc:
+        raise ValueError("Invalid PNG data URL") from exc
 
-        return URLFetcherResponse(
-            url=url,
-            body=image_data,
-            headers={"Content-Type": "image/png"},
-        )
+    # WeasyPrint 67.0 expects a dictionary from the URL fetcher.
+    return {
+        "string": image_data,
+        "mime_type": "image/png",
+        "redirected_url": url,
+    }
 
 
 @router.post("/")
@@ -84,7 +83,7 @@ def export_pdf(data: PdfRequest):
 
         pdf = HTML(
             string=html_content,
-            url_fetcher=PNGOnlyURLFetcher(),
+            url_fetcher=safe_url_fetcher,
         ).write_pdf()
 
         return Response(

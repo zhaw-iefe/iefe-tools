@@ -2,5 +2,5 @@ fastapi
 uvicorn
 CoolProp~=6.6.0
 numpy
-weasyprint==70.0
+weasyprint==67.0
 jinja2
