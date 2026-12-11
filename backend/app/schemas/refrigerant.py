@@ -9,29 +9,29 @@ from schemas.isovapor import IsovaporRead
 class RefrigerantBase(BaseModel):
     name: str
     suffix: str = ""
-    
+
     # min Temp
     T_min: float
-    
+
     # kritischer Punkt
     T_crit: float | None = None
     p_crit: float | None = None
     h_crit: float | None = None
-    
+
     # Angabe von Druckbereich nach Kältemittel
     p_diagram_start: float
     p_diagram_end: float
-    
-    
+
+
     # Isothermen
     isotherms: list[IsothermRead] = []
-    
+
     # Isovaporen
     isovapors: list[IsovaporRead] = []
-    
+
     # Isentropen
-    isentropics: list[IsentropicRead] = []    
-    
+    isentropics: list[IsentropicRead] = []
+
     # Siede- / Taulinie
     p_boilingline: list = []
     h_boilingline: list = []
@@ -44,10 +44,10 @@ class RefrigerantRead(RefrigerantBase):
     min_evap_temp: int
     max_cond_temp: int
     natural: bool
-    
+
     GWP: str # global warming potential
     PFOA: str # typical pfoa content in parts per billion
-    
+
 #Pydantic configure that models can work with ORM-objects (for database at later time)
 #class Config:
 #    orm_mode = True

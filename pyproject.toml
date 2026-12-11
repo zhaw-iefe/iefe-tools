@@ -1,6 +1,6 @@
 
 [tool.ruff]
-line-length = 200
+line-length = 250
 target-version = "py311"
 
 # Directories to exclude
@@ -28,6 +28,7 @@ select = [
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+
 
 [tool.mypy]
 python_version = "3.11"

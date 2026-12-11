@@ -29,16 +29,16 @@ def get_ref_circuit(
         subcool: Annotated[float,Path(ge=MIN_SUBCOOL, le=MAX_SUBCOOL)],
         efficiency: Annotated[float,Path(ge=MIN_EFFICIENCY, le=MAX_EFFICIENCY)]
     ):
-    
+
     if ref_name not in ALLOWED_REFRIGERANTS:
         raise HTTPException(
             status_code=404,
             detail="Refrigerant not found",
         )
-        
+
     if evap_temp >= cond_temp:
         raise HTTPException(status_code=400, detail="Die Verdampfungstemperatur muss kleiner sein als die Kondensationstemperatur.")
-     
+
     circuit = get_refrigeration_circuit(ref_name, evap_temp, cond_temp, superheat, subcool, efficiency)
     if circuit is None:
         raise HTTPException(status_code=400, detail="Das angegebene Kältemittel kann nicht berechnet werden. Bitte ein Kältemittel aus der Liste auswählen.")

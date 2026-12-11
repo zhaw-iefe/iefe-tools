@@ -28,7 +28,7 @@ def validate_png_data_url(value: str) -> str:
     try:
         image_data = base64.b64decode(encoded, validate=True)
     except (binascii.Error, ValueError):
-        raise ValueError("Invalid base64 image")
+        raise ValueError("Invalid base64 image") from None
 
     # Dateigröße begrenzen
     if len(image_data) > MAX_IMAGE_BYTES:
@@ -57,7 +57,7 @@ def validate_png_data_url(value: str) -> str:
                 raise ValueError("Image is not a PNG")
 
     except UnidentifiedImageError:
-        raise ValueError("Invalid PNG image")
+        raise ValueError("Invalid PNG image") from None
 
     return value
 
@@ -66,16 +66,16 @@ def validate_png_data_url(value: str) -> str:
 
 class TableRow(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    
+
     label: str = Field(max_length=100)
     value: str = Field(max_length=100)
-    
+
 
 
 
 class ThreeTableRow(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    
+
     label: str = Field(max_length=100)
     values: Annotated[
         list[Annotated[str, Field(max_length=100)]],
@@ -84,28 +84,28 @@ class ThreeTableRow(BaseModel):
 
 
 class Refrigerant_INFO(BaseModel):
-    
+
     Refrigerant: str = Field(max_length=50)
     GWP: str = Field(max_length=10)
     PFOA: str = Field(max_length=10)
-    
-   
+
+
 
 class PdfRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    
+
     refrigerant: Refrigerant_INFO
-    
+
     userInputs: list[TableRow] = Field(max_length=50)
     energyBalance: list[TableRow] = Field(max_length=50)
     refrigerationCircuitPoints: list[ThreeTableRow] = Field(
         min_length=4,
         max_length=10
     )
-    
+
     schemeImg: str = Field(max_length=MAX_IMAGE_BYTES) # base64 string
     logphChartImg: str = Field(max_length=MAX_IMAGE_BYTES) # base64 string
-    
+
     @field_validator("schemeImg", "logphChartImg")
     @classmethod
     def validate_images(cls, value: str) -> str:

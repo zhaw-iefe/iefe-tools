@@ -5,7 +5,7 @@ from pydantic import BaseModel
 class IsovaporBase(BaseModel):
     h_isovapor: list[float] = []
     p_isovapor: list[float] = []
-        
-    
+
+
 class IsovaporRead(IsovaporBase):
     name: str = ''
