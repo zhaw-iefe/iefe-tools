@@ -9,6 +9,4 @@ import { MatDividerModule } from '@angular/material/divider';
   templateUrl: './privacy-policy.html',
   styleUrl: './privacy-policy.css',
 })
-export class PrivacyPolicy {
-
-}
+export class PrivacyPolicy {}

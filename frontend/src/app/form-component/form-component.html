@@ -34,10 +34,10 @@
             ambTempControl.hasError('min') ||
             ambTempControl.hasError('max')
         ">Ambient temperature
-        @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source'){
+        @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Source'){
         <mat-hint>(Source)</mat-hint>
         }
-        @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink'){
+        @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Sink'){
         <mat-hint>(Sink)</mat-hint>
         }
     </mat-label>
@@ -53,14 +53,14 @@
             </mat-form-field>
 
             <!-- Info Button Start -->
-            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink') {
+            @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Sink') {
             <button class="input-button-icon" matIconButton matTooltip="Sink = ambient air. Enter ambient air temperature, and the actual condensation temperature
                         of the refrigerant will be calculated." matTooltipPosition="right"
                 matTooltipClass="custom-tooltip" aria-label="info icon">
                 <mat-icon>info</mat-icon>
             </button>
             }
-            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source') {
+            @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Source') {
             <button class="input-button-icon" matIconButton matTooltip="Source = ambient air. Enter ambient air temperature, and the actual evaporation temperature
             of the refrigerant will be calculated." matTooltipPosition="right" matTooltipClass="custom-tooltip">
                 <mat-icon>info</mat-icon>
@@ -108,14 +108,14 @@
             </mat-form-field>
 
             <!-- Info Button Start -->
-            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink') {
+            @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Sink') {
             <button class="input-button-icon" matIconButton
                 matTooltip="Enter evaporation temperature of the refrigerant." matTooltipPosition="right"
                 matTooltipClass="custom-tooltip" aria-label="info icon">
                 <mat-icon>info</mat-icon>
             </button>
             }
-            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source') {
+            @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Source') {
             <button class="input-button-icon" matIconButton
                 matTooltip="Evaporation temperature = ambient temperature - heat transfer degree ({{airHeatTransferDegree}}K) - superheat"
                 matTooltipPosition="right" matTooltipClass="custom-tooltip" aria-label="info icon">
@@ -164,14 +164,14 @@
                 <span matSuffix class="unit">°C</span>
             </mat-form-field>
             <!-- Info Button Start -->
-            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Sink') {
+            @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Sink') {
             <button class="input-button-icon" matIconButton
                 matTooltip="Condensation temperature = ambient temperature + heat transfer degree ({{airHeatTransferDegree}}K) + subcool"
                 matTooltipPosition="right" matTooltipClass="custom-tooltip" aria-label="info icon">
                 <mat-icon>info</mat-icon>
             </button>
             }
-            @if (ambAirUsedControl.value && ambAirUsageControl.value == 'Source') {
+            @if (ambAirUsedControl.value && ambAirUsageControl.value === 'Source') {
             <button class="input-button-icon" matIconButton
                 matTooltip="Enter condensation temperature of the refrigerant." matTooltipPosition="right"
                 matTooltipClass="custom-tooltip" aria-label="info icon">

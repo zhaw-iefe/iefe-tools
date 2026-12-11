@@ -1,10 +1,10 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-from typing import Annotated, List
 import base64
 import binascii
 from io import BytesIO
-from PIL import Image, UnidentifiedImageError
+from typing import Annotated
 
+from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_IMAGE_PIXELS = 9_000_000
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
@@ -96,9 +96,9 @@ class PdfRequest(BaseModel):
     
     refrigerant: Refrigerant_INFO
     
-    userInputs: List[TableRow] = Field(max_length=50)
-    energyBalance: List[TableRow] = Field(max_length=50)
-    refrigerationCircuitPoints: List[ThreeTableRow] = Field(
+    userInputs: list[TableRow] = Field(max_length=50)
+    energyBalance: list[TableRow] = Field(max_length=50)
+    refrigerationCircuitPoints: list[ThreeTableRow] = Field(
         min_length=4,
         max_length=10
     )

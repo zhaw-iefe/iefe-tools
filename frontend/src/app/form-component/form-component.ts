@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, inject, OnInit, Output, EventEmitter, AfterViewInit } from '@angular/core';
 import { Refrigerant } from '../models/refrigerant.model';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { RefrigerantService } from '../services/refrigerant.service';
@@ -8,12 +8,14 @@ import { isNumberValidator } from '../shared/isNumberValidator';
 import { HeatTransferModel } from '../models/heat.transfer.model';
 
 @Component({
-    selector: 'form-component',
+    selector: 'app-form-component',
     imports: [FormComponentModule],
     templateUrl: './form-component.html',
     styleUrl: './form-component.css'
 })
-export class FormComponent implements OnInit {
+export class FormComponent implements OnInit, AfterViewInit {
+    private fb = inject(FormBuilder);
+
 
     // ----------------- Start Outputs of FormComponent to inform dashboard of changes ------------------------
     @Output() refrigerantSelected = new EventEmitter<Refrigerant>();
@@ -36,9 +38,9 @@ export class FormComponent implements OnInit {
     form: FormGroup;
     refrigerants: Refrigerant[] = [];
     refrigeration_service = inject(RefrigerantService);
-    ambientAirUsed: boolean = false;
-    ambientAirPreviousUsage: string = 'Sink';
-    selected: number = 1;
+    ambientAirUsed = false;
+    ambientAirPreviousUsage = 'Sink';
+    selected = 1;
 
     private ambValue = 23;
     minAmbT = -20;
@@ -78,7 +80,7 @@ export class FormComponent implements OnInit {
     // ----------------- End Definition of Default Values for FormComponent ------------------------
 
     // assign the Form Controls to the form and add the validator, below setup form reactivity with .valueChanges
-    constructor(private fb: FormBuilder) {
+    constructor() {
         this.form = this.fb.group({
             ambAirUsedControl: this.ambAirUsedControl,
             SourceSinkControl: this.ambAirUsageControl,

@@ -1,6 +1,5 @@
-from typing import Optional
-from pydantic import BaseModel
 
+from pydantic import BaseModel
 from schemas.isentropic import IsentropicRead
 from schemas.isotherm import IsothermRead
 from schemas.isovapor import IsovaporRead
@@ -15,9 +14,9 @@ class RefrigerantBase(BaseModel):
     T_min: float
     
     # kritischer Punkt
-    T_crit: Optional[float] = None
-    p_crit: Optional[float] = None
-    h_crit: Optional[float] = None
+    T_crit: float | None = None
+    p_crit: float | None = None
+    h_crit: float | None = None
     
     # Angabe von Druckbereich nach Kältemittel
     p_diagram_start: float

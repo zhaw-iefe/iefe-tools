@@ -120,7 +120,7 @@ mat-card {
  * Make sure the chart component can use the full width and height
  * of the card without overflowing its grid cell.
  */
-logph-chart-component {
+app-logph-chart-component {
   display: block;
   width: 99%;
   height: 99%;

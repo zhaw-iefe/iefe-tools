@@ -1,4 +1,3 @@
-from typing import Optional
 from pydantic import BaseModel
 
 #pydantic-schemas for automatic validation of input / output

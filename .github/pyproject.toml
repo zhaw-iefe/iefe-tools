@@ -1,0 +1,30 @@
+
+[tool.ruff]
+line-length = 200
+target-version = "py311"
+
+# Directories to exclude
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "node_modules",
+    "dist",
+    "build",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",    # Pycodestyle errors
+    "F",    # Pyflakes
+    "W",    # Pycodestyle warnings
+    "I",    # Import sorting
+    "B",    # Bugbear
+    "UP",   # Python modernization
+    "S",    # Security rules (Bandit)
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

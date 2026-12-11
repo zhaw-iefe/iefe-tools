@@ -1,15 +1,12 @@
 from __future__ import annotations
 
-from copy import deepcopy
 import logging
 import math
+from copy import deepcopy
 from types import MappingProxyType
-from typing import Optional
 
 import CoolProp.CoolProp as CP
 import numpy as np
-
-
 from schemas.isentropic import IsentropicRead
 from schemas.isotherm import IsothermRead
 from schemas.isovapor import IsovaporRead
@@ -103,7 +100,7 @@ ALLOWED_REFRIGERANT_IDS = frozenset(
 # ============================================================================ 
 
 
-def get_refrigerant_by_id(refrigerant_id: int) -> Optional[RefrigerantRead]:
+def get_refrigerant_by_id(refrigerant_id: int) -> RefrigerantRead | None:
        logger.info("Generating refrigerant diagram: refrigerant_id=%s", refrigerant_id)
        
        ref = REFRIGERANTS_BY_ID.get(refrigerant_id)
@@ -245,7 +242,11 @@ def get_pressures_bar(refrigerant: RefrigerantRead) -> list[float]:
 def get_isotherms_under_critPoint(refrigerant: RefrigerantRead, pressures_bar: list) -> None:
        
        if refrigerant.T_crit == None:
-              logger.error('Critical temperature of refrigerant is None. Cannot calculate subcritical isotherms. ', refrigerant.name)              
+              logger.error(
+                     "Critical temperature of refrigerant is None. "
+                     "Cannot calculate subcritical isotherms. refrigerant=%s",
+                     refrigerant.name,
+              )           
               return
        
        try:
@@ -1299,7 +1300,7 @@ def get_isentropic_lines(
               )
               return
 
-       except (RuntimeError,):
+       except RuntimeError:
               logger.exception(
                      "CoolProp failed while calculating isentropic lines: "
                      "refrigerant=%s",
@@ -1458,7 +1459,7 @@ def get_refrigeration_circuit(
        superheat: float,
        subcool: float,
        efficiency: float,
-) -> Optional[RefrigeratorCircuitRead]:
+) -> RefrigeratorCircuitRead | None:
 
        logger.debug(
               "Starting refrigeration circuit calculation: "
@@ -1544,12 +1545,12 @@ def get_refrigeration_circuit(
               logger.debug(
                      "State point 1 calculated: "
                      "refrigerant=%s, p1=%.3f bar, h1=%.3f kJ/kg, "
-                     "t1=%.3f °C",
+                     "t1=%.3f °C, rho1=%.3f kg/m³",
                      ref_name,
                      p_1 / 1e5,
                      h_1 / 1000,
                      t_1,
-                     roh_1
+                     roh_1,
               )
 
               # ====================================================================
@@ -1563,12 +1564,12 @@ def get_refrigeration_circuit(
 
                      logger.debug(
                             "Using calculated optimum high pressure "
-                            "for CO2: refrigerant=%s, cond_temp=%s °C, "
-                            "p3=%.3f bar, roh_3",
+                            "for CO2: refrigerant=%s, cond_temp=%.2f °C, "
+                            "p3=%.3f bar, rho3=%.3f kg/m³",
                             ref_name,
                             cond_temp,
                             p_3 / 1e5,
-                            roh_3
+                            roh_3,
                      )
 
               else:
@@ -1592,12 +1593,12 @@ def get_refrigeration_circuit(
               logger.debug(
                      "State point 3 calculated: "
                      "refrigerant=%s, p3=%.3f bar, h3=%.3f kJ/kg, "
-                     "t3=%.3f °C",
+                     "t3=%.3f °C, rho3=%.3f kg/m³",
                      ref_name,
                      p_3 / 1e5,
                      h_3 / 1000,
                      t_3,
-                     roh_3
+                     roh_3,
               )
 
               # ====================================================================
@@ -1616,11 +1617,11 @@ def get_refrigeration_circuit(
               h_2 = ((h_isentrop - h_1) / efficiency) + h_1
               t_2 = (CP.PropsSI("T", "P", p_2, "H", h_2, coolprop_ref_name) - 273.15)
               roh_2 = CP.PropsSI("D", "P", p_2, "H", h_2, coolprop_ref_name)
-
+              
               logger.debug(
                      "State point 2 calculated: "
                      "refrigerant=%s, p2=%.3f bar, h2=%.3f kJ/kg, "
-                     "t2=%.3f °C, efficiency=%s",
+                     "rho2=%.3f, t2=%.3f °C, efficiency=%.3f",
                      ref_name,
                      p_2 / 1e5,
                      h_2 / 1000,

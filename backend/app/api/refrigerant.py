@@ -1,6 +1,10 @@
 from fastapi import APIRouter, HTTPException
 from schemas.refrigerant import RefrigerantRead
-from services.refrigerant_service import ALLOWED_REFRIGERANT_IDS, get_refrigerant_by_id, list_refrigerants
+from services.refrigerant_service import (
+    ALLOWED_REFRIGERANT_IDS,
+    get_refrigerant_by_id,
+    list_refrigerants,
+)
 
 router = APIRouter()
 

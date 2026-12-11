@@ -1,4 +1,4 @@
-import { Inject, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, Observable, of } from 'rxjs';
 import { Refrigerant } from '../models/refrigerant.model';
@@ -12,16 +12,14 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class RefrigerantService {
+  private platformId = inject(PLATFORM_ID);
+
 
   private apiURL = environment.apiUrl;
   private refrigerantURL = this.apiURL + '/api/refrigerants/'
   private isothermURL = this.apiURL + '/api/isotherms/'
   private refCircuitURL = this.apiURL + '/api/refcircuit/'
   private http = inject(HttpClient)
-
-  constructor(
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) {}
   
   getById(id: number): Observable<Refrigerant> {
     if (!isPlatformBrowser(this.platformId)) {
