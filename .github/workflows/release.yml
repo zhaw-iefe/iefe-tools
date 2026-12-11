@@ -70,7 +70,7 @@ jobs:
       #  working-directory: backend
       #  run: pytest
 
-      # Security checks
+      # Security checks todo
       #- name: Python Dependency Security Audit
       #  run: pip-audit -r backend/requirements.txt
 
