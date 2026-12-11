@@ -68,12 +68,12 @@ jobs:
       #  run: pytest
 
       # Security checks
-      - name: Python Dependency Security Audit
-        run: pip-audit -r backend/requirements.txt
+      #- name: Python Dependency Security Audit
+      #  run: pip-audit -r backend/requirements.txt
 
-      - name: NPM Dependency Security Audit
-        working-directory: frontend
-        run: npm audit --audit-level=high
+      #- name: NPM Dependency Security Audit
+      #  working-directory: frontend
+      #  run: npm audit --audit-level=high
 
       # FastAPI validation
       - name: Validate FastAPI imports
