@@ -2,8 +2,8 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 export const sourceLessThanSinkValidator: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
   
-  var source: number = 0;
-  var sink: number = 0;
+  let source = 0;
+  let sink = 0;
 
     source = group.get('evapTempControl')?.value;
     sink = group.get('condTempControl')?.value;

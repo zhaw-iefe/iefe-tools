@@ -1,15 +1,12 @@
 from __future__ import annotations
 
-from copy import deepcopy
 import logging
 import math
+from copy import deepcopy
 from types import MappingProxyType
-from typing import Optional
 
 import CoolProp.CoolProp as CP
 import numpy as np
-
-
 from schemas.isentropic import IsentropicRead
 from schemas.isotherm import IsothermRead
 from schemas.isovapor import IsovaporRead
@@ -27,9 +24,9 @@ def _get_frontend_name(ref_name: str) -> str:
        """Return the refrigerant name expected by CoolProp."""
        return "R1234ze" if ref_name == "R1234ze(E)" else ref_name
 
-# ============================================================================ 
+# ============================================================================
 # Configuration / constants
-# ============================================================================ 
+# ============================================================================
 
 FLUIDS: tuple[str, ...]= ("R290", "R744", "R717", "R1234ze(E)", "R600a", "R134a", "R22", "R410a", "R404a")
 
@@ -40,11 +37,11 @@ for fluid in FLUIDS:
               logger.debug("CoolProp reference state configured: fluid=%s, state=IIR", fluid)
        except (ValueError, RuntimeError) as exc:
               logger.exception("Failed to configure CoolProp reference state: fluid=%s", fluid)
-              
+
               raise RuntimeError(f"Failed to initialize CoolProp for refrigerant '{fluid}'") from exc
-       
+
 # Hard limits for numerical calculations.
-MAX_PRESSURE_POINTS = 130 
+MAX_PRESSURE_POINTS = 130
 MAX_ISENTROPES = 100
 
 MIN_EVAP_TEMP_safety = -50
@@ -67,9 +64,9 @@ MIN_EFFICIENCY = 0.1
 MAX_EFFICIENCY = 1.0
 
 
-# ============================================================================ 
+# ============================================================================
 # Static refrigerant metadata
-# ============================================================================ 
+# ============================================================================
 
 _REFRIGERANTS: tuple[RefrigerantRead, ...] = (
        RefrigerantRead(id = 1, name = "R290", suffix = " - Propane", p_diagram_start = 0.5, p_diagram_end = 50, T_min = (-60 + 273.15), min_evap_temp = -30, max_cond_temp = 95, natural=True, GWP="3", PFOA="0"),
@@ -98,34 +95,34 @@ ALLOWED_REFRIGERANT_IDS = frozenset(
        ref.id for ref in _REFRIGERANTS
 )
 
-# ============================================================================ 
+# ============================================================================
 # # Validation helpers
-# ============================================================================ 
+# ============================================================================
 
 
-def get_refrigerant_by_id(refrigerant_id: int) -> Optional[RefrigerantRead]:
+def get_refrigerant_by_id(refrigerant_id: int) -> RefrigerantRead | None:
        logger.info("Generating refrigerant diagram: refrigerant_id=%s", refrigerant_id)
-       
+
        ref = REFRIGERANTS_BY_ID.get(refrigerant_id)
-       
+
        if ref is None:
               logger.warning("Unknown refrigerant id requested: refrigerant_id=%s", refrigerant_id)
               return None
-                     
-                     
+
+
        # add logic to add all lines and critical point to refrigerant
        refrigerant: RefrigerantRead = deepcopy(ref)
        refrigerant.name = _get_coolprop_name(refrigerant.name)
-       
+
        logger.debug(
-              "Starting refrigerant calculation: id=%s, name=%s", 
-              refrigerant.id, 
+              "Starting refrigerant calculation: id=%s, name=%s",
+              refrigerant.id,
               refrigerant.name
        )
 
        try:
               pressures_bar = get_pressures_bar(refrigerant)
-              
+
               reset_refrigerant(refrigerant)
               get_crit_point(refrigerant)
               get_isotherms_under_critPoint(refrigerant, pressures_bar)
@@ -133,7 +130,7 @@ def get_refrigerant_by_id(refrigerant_id: int) -> Optional[RefrigerantRead]:
               get_dome_line(refrigerant)
               get_isovapor_lines(refrigerant)
               get_isentropic_lines(refrigerant, pressures_bar)
-              
+
        except ValueError:
               logger.exception(
                      "Invalid CoolProp calculation: refrigerant_id=%s, name=%s",
@@ -141,7 +138,7 @@ def get_refrigerant_by_id(refrigerant_id: int) -> Optional[RefrigerantRead]:
                      refrigerant.name
               )
               return None
-                           
+
        except (RuntimeError, TypeError, IndexError):
               logger.exception(
                      "Refrigerant calculation failed: refrigerant_id=%s, name=%s",
@@ -149,7 +146,7 @@ def get_refrigerant_by_id(refrigerant_id: int) -> Optional[RefrigerantRead]:
                      refrigerant.name
               )
               return None
-       
+
        except Exception:
               logger.exception(
                      "Unexpected error while generating refrigerant: refrigerant_id=%s, name=%s",
@@ -157,17 +154,17 @@ def get_refrigerant_by_id(refrigerant_id: int) -> Optional[RefrigerantRead]:
                      refrigerant.name
               )
               return None
-       
-       
-       
+
+
+
        logger.info(
               "Refrigerant diagram generated successfully: refrigerant_id=%s, name=%s",
               refrigerant.id,
               refrigerant.name
        )
-       
+
        refrigerant.name = _get_frontend_name(refrigerant.name)
-       
+
        return refrigerant
 
 
@@ -176,13 +173,13 @@ def list_refrigerants() -> list[RefrigerantRead]:
 
 
 def reset_refrigerant(refrigerant: RefrigerantRead) -> None:
-       
+
        logger.debug(
               "Resetting calculated refrigerant data: id=%s, name=%s",
               refrigerant.id,
               refrigerant.name
        )
-       
+
        refrigerant.isotherms.clear()
        refrigerant.isovapors.clear()
        refrigerant.isentropics.clear()
@@ -193,23 +190,23 @@ def reset_refrigerant(refrigerant: RefrigerantRead) -> None:
 
 
 def get_crit_point(refrigerant: RefrigerantRead) -> None:
-       
+
        logger.debug(
               "Calculating critical point: refrigerant=%s",
               refrigerant.name
        )
-       
+
        try:
               refrigerant.T_crit = float(CP.PropsSI("Tcrit", refrigerant.name)) # [K]
               refrigerant.p_crit = float(CP.PropsSI("pcrit", refrigerant.name)) # [Pa]
               refrigerant.h_crit = float(CP.PropsSI("H", "T", refrigerant.T_crit, "P", refrigerant.p_crit, refrigerant.name)) / 1000
-              
+
        except ValueError as exc:
               logger.exception(
                      "CoolProp failed to calculate critical point: refrigerant=%s",
                      refrigerant.name,
               )
-       
+
               raise ValueError(
                      f"Could not calculate critical point for refrigerant '{refrigerant.name}'"
               ) from exc
@@ -225,7 +222,7 @@ def get_crit_point(refrigerant: RefrigerantRead) -> None:
 
 
 def get_pressures_bar(refrigerant: RefrigerantRead) -> list[float]:
-       
+
        logger.debug(
               "Generating pressure grid: refrigerant=%s, start=%.3f bar, end=%.3f bar",
               refrigerant.name,
@@ -237,21 +234,25 @@ def get_pressures_bar(refrigerant: RefrigerantRead) -> list[float]:
        if refrigerant.name == 'R410a':
               pressures_bar = np.logspace(np.log10(start), np.log10(refrigerant.p_diagram_end+30), num=MAX_PRESSURE_POINTS) # Isentropen und Isenthalpen genug hoch zeichnen im Diagram
        else:
-              pressures_bar = np.logspace(np.log10(start), np.log10(refrigerant.p_diagram_end+0.1), num=MAX_PRESSURE_POINTS) 
+              pressures_bar = np.logspace(np.log10(start), np.log10(refrigerant.p_diagram_end+0.1), num=MAX_PRESSURE_POINTS)
        return pressures_bar.tolist()
-       
+
 
 
 def get_isotherms_under_critPoint(refrigerant: RefrigerantRead, pressures_bar: list) -> None:
-       
-       if refrigerant.T_crit == None:
-              logger.error('Critical temperature of refrigerant is None. Cannot calculate subcritical isotherms. ', refrigerant.name)              
+
+       if refrigerant.T_crit is None:
+              logger.error(
+                     "Critical temperature of refrigerant is None. "
+                     "Cannot calculate subcritical isotherms. refrigerant=%s",
+                     refrigerant.name,
+              )
               return
-       
+
        try:
 
               temps: list[int] = [num for num in range(np.int64(refrigerant.T_min), np.int64(refrigerant.T_crit)) if num % 10 == 3]
-       
+
        except (TypeError, ValueError, OverflowError):
               logger.exception(
                      "Failed to generate isotherm temperatures: "
@@ -264,40 +265,40 @@ def get_isotherms_under_critPoint(refrigerant: RefrigerantRead, pressures_bar: l
 
        for temp in temps:
               temp_K = temp + 0.15
-              
+
               h_l = []
               h_g = []
               p_l = []
               p_g = []
-              
+
               try:
                      # ------------------------------------------------------
                      # Boiling point
-                     # ------------------------------------------------------                     
+                     # ------------------------------------------------------
                      try:
                             p_boilingp = np.float64(CP.PropsSI('P', 'T', temp_K, 'Q', 0, refrigerant.name) / 1e5)
                             h_boilingp = np.float64(CP.PropsSI('H', 'T', temp_K, 'Q', 0, refrigerant.name) / 1000)
                      except ValueError:
                             p_boilingp = None
                             h_boilingp = None
-                            
+
                             logger.debug(
                                    "Boiling point unavailable: "
                                    "refrigerant=%s, temperature=%s",
                                    refrigerant.name,
                                    temp,
                             )
-              
+
                      # ------------------------------------------------------
                      # Dew point
-                     # ------------------------------------------------------        
+                     # ------------------------------------------------------
                      try:
                             p_dewp = np.float64(CP.PropsSI('P', 'T', temp_K, 'Q', 1, refrigerant.name) / 1e5)
                             h_dewp = np.float64(CP.PropsSI('H', 'T', temp_K, 'Q', 1, refrigerant.name) / 1000)
                      except ValueError:
                             p_dewp = None
                             h_dewp = None
-                            
+
                             logger.debug(
                                    "Dew point unavailable: "
                                    "refrigerant=%s, temperature=%s",
@@ -340,38 +341,38 @@ def get_isotherms_under_critPoint(refrigerant: RefrigerantRead, pressures_bar: l
                             ):
                                    h_g.append(h)
                                    p_g.append(p_bar)
-                     
-                     
-                     
+
+
+
                      # ------------------------------------------------------
                      # Connect liquid branch to boiling point
                      # ------------------------------------------------------
                      if h_boilingp is not None and p_boilingp is not None:
-                            # die Verbindungspunkte zur isothermen im zweiphasengebiet anhängen, damit kein Unterbruch im Plot vorliegt              
+                            # die Verbindungspunkte zur isothermen im zweiphasengebiet anhängen, damit kein Unterbruch im Plot vorliegt
                             h_l.insert(0, h_boilingp)
                             p_l.insert(0, p_boilingp)
-                            
+
                             h_l.reverse()
                             p_l.reverse()
-                     
+
                      # ------------------------------------------------------
                      # Connect gas branch to dew point
                      # ------------------------------------------------------
                      if h_dewp is not None and p_dewp is not None:
                             # Gasphase, ergänze den Übergangspunkt zum Zweiphasengebiet am Ende der Liste
                             h_g.append(h_dewp)
-                            p_g.append(p_dewp) 
-                            
-                            h_g.reverse() 
+                            p_g.append(p_dewp)
+
+                            h_g.reverse()
                             p_g.reverse()
 
-                     
+
                      # ------------------------------------------------------
                      # Combine both branches
                      # ------------------------------------------------------
                      h_isotherm = h_l + h_g
                      p_isotherm = p_l + p_g
-                     
+
                      if not h_isotherm or not p_isotherm:
                             logger.warning(
                                    "No valid points calculated for "
@@ -381,23 +382,23 @@ def get_isotherms_under_critPoint(refrigerant: RefrigerantRead, pressures_bar: l
                                    temp,
                             )
                             continue
-                     
+
                      # ------------------------------------------------------
                      # Store isotherm
                      # ------------------------------------------------------
                      refrigerant.isotherms.append(
                             IsothermRead(
-                                   temperature=temp, 
+                                   temperature=temp,
                                    h_isotherm = h_isotherm,
                                    p_isotherm = p_isotherm,
-                                   h_boilingpoint=h_boilingp, 
+                                   h_boilingpoint=h_boilingp,
                                    p_boilingpoint=p_boilingp,
                                    h_dewpoint=h_dewp,
                                    p_dewpoint=p_dewp
                             )
                      )
-                     
-                     
+
+
               except Exception:
                      logger.exception(
                             "Failed to calculate isotherm: "
@@ -405,29 +406,29 @@ def get_isotherms_under_critPoint(refrigerant: RefrigerantRead, pressures_bar: l
                             refrigerant.name,
                             temp,
                      )
-                     continue  
-                     
-                     
-                     
+                     continue
+
+
+
 
 def get_isotherms_over_critPoint(refrigerant: RefrigerantRead, pressures_bar: list) -> None:
-       
-       if refrigerant.T_crit == None:
-              logger.error('Critical temperature of refrigerant is None. Cannot calculate transcritical isotherms: refrigerant=%s', refrigerant.name)              
+
+       if refrigerant.T_crit is None:
+              logger.error('Critical temperature of refrigerant is None. Cannot calculate transcritical isotherms: refrigerant=%s', refrigerant.name)
               return
-       
+
        try:
               temp_start = refrigerant.T_crit
-              
+
               if refrigerant.name == "R717":
                      temp_end = refrigerant.T_crit + 100
                      temp_end_20_steps = temp_end + 330
                      temps = [num for num in range(np.int64(temp_start), np.int64(temp_end)) if num % 10 == 3]
                      temps.extend([num for num in range(np.int64(temp_end), np.int64(temp_end_20_steps)) if num % 20 == 3])
-              else:       
+              else:
                      temp_end = refrigerant.T_crit + 100
                      temps = [num for num in range(np.int64(temp_start), np.int64(temp_end)) if num % 10 == 3]
-                     
+
        except (TypeError, ValueError, OverflowError):
               logger.exception(
                      "Failed to generate isotherm temperatures: "
@@ -437,23 +438,23 @@ def get_isotherms_over_critPoint(refrigerant: RefrigerantRead, pressures_bar: li
                      temp_end,
               )
               return
-       
+
        for temp in temps:
               temp_K = temp + 0.15
-              
+
               h_list = []
               p_list = []
-              
+
               try:
                      for p_bar in pressures_bar:
                             pressure_pa = p_bar * 1e5
-                    
+
                             try:
                                    h = CP.PropsSI('H', 'T', temp_K, 'P', pressure_pa, refrigerant.name) / 1000
-                                   
+
                                    h_list.append(h)
                                    p_list.append(p_bar)
-                                   
+
                             except (ValueError, RuntimeError):
                                    logger.debug(
                                           "CoolProp could not calculate transcritical "
@@ -463,7 +464,7 @@ def get_isotherms_over_critPoint(refrigerant: RefrigerantRead, pressures_bar: li
                                           p_bar
                                    )
                                    continue
-              
+
                      if not h_list:
                             logger.warning(
                                    "No valid points calculated for transcritical "
@@ -496,8 +497,8 @@ def get_isotherms_over_critPoint(refrigerant: RefrigerantRead, pressures_bar: li
                             refrigerant.name,
                             temp
                      )
-                            
-                            
+
+
 def get_amb_iso(ref_name: str, amb_iso_temp: float) -> IsothermRead | None:
     """
     Calculate an ambient-temperature isotherm for the log(p)-h diagram.
@@ -857,10 +858,10 @@ def get_amb_iso(ref_name: str, amb_iso_temp: float) -> IsothermRead | None:
             amb_iso_temp,
         )
         return None
-           
-              
+
+
 def get_dome_line(refrigerant: RefrigerantRead) -> None:
-       
+
        if refrigerant.T_crit is None:
               logger.error(
                      "Critical temperature is None. "
@@ -868,17 +869,17 @@ def get_dome_line(refrigerant: RefrigerantRead) -> None:
                      refrigerant.name,
               )
               return
-       
+
        try:
               # ====================================================================
               # Generate temperatures between minimum temperature and critical point
               # ====================================================================
-              
+
               T_min = float(refrigerant.T_min) # [K]
               T_max = float(refrigerant.T_crit) # [K]
-              
+
               temperatures_k = np.linspace(T_min, T_max, MAX_PRESSURE_POINTS)
-              
+
               logger.debug(
                      "Calculating dome line: refrigerant=%s, T_min=%s K, T_crit=%s K, points=%d",
                      refrigerant.name,
@@ -886,7 +887,7 @@ def get_dome_line(refrigerant: RefrigerantRead) -> None:
                      T_max,
                      len(temperatures_k),
               )
-       
+
        except (TypeError, ValueError, OverflowError):
               logger.exception(
                      "Failed to generate dome line temperatures: refrigerant=%s, T_min=%s, T_crit=%s",
@@ -895,21 +896,21 @@ def get_dome_line(refrigerant: RefrigerantRead) -> None:
                      refrigerant.T_crit,
               )
               return
-       
+
        try:
               # ====================================================================
               # Calculate pressure lines
               # ====================================================================
               refrigerant.p_boilingline = [CP.PropsSI('P', 'T', T, 'Q', 0, refrigerant.name) / 1e5 for T in temperatures_k]
               refrigerant.p_dewline = [CP.PropsSI('P', 'T', T, 'Q', 1, refrigerant.name) / 1e5 for T in temperatures_k]
-       
+
               # ====================================================================
               # Calculate enthalpy lines
               # ====================================================================
               refrigerant.h_boilingline = [(CP.PropsSI('H', 'T', T, 'Q', 0, refrigerant.name) / 1000) for T in temperatures_k]  # kJ/kg
               refrigerant.h_dewline = [(CP.PropsSI('H', 'T', T, 'Q', 1, refrigerant.name) / 1000) for T in temperatures_k]  # kJ/kg
-              
-              
+
+
               # ====================================================================
               # Adjust critical enthalpy if necessary
               # ====================================================================
@@ -924,15 +925,15 @@ def get_dome_line(refrigerant: RefrigerantRead) -> None:
                             refrigerant.h_crit,
                             refrigerant.h_boilingline[-1],
                      )
-                     
+
                      refrigerant.h_crit = refrigerant.h_boilingline[-1]
-              
+
               logger.debug(
                      "Dome line calculated successfully: refrigerant=%s, points=%d",
                      refrigerant.name,
                      len(temperatures_k),
               )
-               
+
        except (ValueError, RuntimeError):
                      logger.exception(
                             "CoolProp failed while calculating dome line: "
@@ -942,7 +943,7 @@ def get_dome_line(refrigerant: RefrigerantRead) -> None:
                             T_max
                             )
                      return
-                    
+
        except Exception:
               logger.exception(
                      "Unexpected error while calculating dome line: "
@@ -950,9 +951,9 @@ def get_dome_line(refrigerant: RefrigerantRead) -> None:
                      refrigerant.name,
               )
               return
-                     
-              
-              
+
+
+
 def get_isovapor_lines(refrigerant: RefrigerantRead) -> None:
        logger.debug(
               "Calculating isovapor lines: refrigerant=%s",
@@ -1018,6 +1019,7 @@ def get_isovapor_lines(refrigerant: RefrigerantRead) -> None:
                             for h_b, h_d in zip(
                                    refrigerant.h_boilingline,
                                    refrigerant.h_dewline,
+                                   strict=True
                               )
                      ]
 
@@ -1054,8 +1056,8 @@ def get_isovapor_lines(refrigerant: RefrigerantRead) -> None:
                      refrigerant.name,
               )
               return
-              
-               
+
+
 def get_isentropic_lines(
        refrigerant: RefrigerantRead,
        pressures_bar,
@@ -1238,6 +1240,7 @@ def get_isentropic_lines(
                             for h, valid in zip(
                                    h_isentrop,
                                    finite_mask,
+                                   strict=True
                             )
                             if valid
                      ]
@@ -1247,6 +1250,7 @@ def get_isentropic_lines(
                             for p, valid in zip(
                                    pressures_bar,
                                    finite_mask,
+                                   strict=True
                             )
                             if valid
                      ]
@@ -1299,7 +1303,7 @@ def get_isentropic_lines(
               )
               return
 
-       except (RuntimeError,):
+       except RuntimeError:
               logger.exception(
                      "CoolProp failed while calculating isentropic lines: "
                      "refrigerant=%s",
@@ -1338,7 +1342,7 @@ def _validate_circuit_inputs(
               (ref for ref in _REFRIGERANTS if ref.name == ref_name),
               None,
        )
-       
+
        if refrigerant is None:
               logger.warning(
                      "Invalid refrigerant for refrigeration circuit: "
@@ -1347,7 +1351,7 @@ def _validate_circuit_inputs(
                      sorted(ALLOWED_REFRIGERANTS),
               )
               return False
-       
+
        values = (
               evap_temp,
               cond_temp,
@@ -1458,7 +1462,7 @@ def get_refrigeration_circuit(
        superheat: float,
        subcool: float,
        efficiency: float,
-) -> Optional[RefrigeratorCircuitRead]:
+) -> RefrigeratorCircuitRead | None:
 
        logger.debug(
               "Starting refrigeration circuit calculation: "
@@ -1544,12 +1548,12 @@ def get_refrigeration_circuit(
               logger.debug(
                      "State point 1 calculated: "
                      "refrigerant=%s, p1=%.3f bar, h1=%.3f kJ/kg, "
-                     "t1=%.3f °C",
+                     "t1=%.3f °C, rho1=%.3f kg/m³",
                      ref_name,
                      p_1 / 1e5,
                      h_1 / 1000,
                      t_1,
-                     roh_1
+                     roh_1,
               )
 
               # ====================================================================
@@ -1563,12 +1567,12 @@ def get_refrigeration_circuit(
 
                      logger.debug(
                             "Using calculated optimum high pressure "
-                            "for CO2: refrigerant=%s, cond_temp=%s °C, "
-                            "p3=%.3f bar, roh_3",
+                            "for CO2: refrigerant=%s, cond_temp=%.2f °C, "
+                            "p3=%.3f bar, rho3=%.3f kg/m³",
                             ref_name,
                             cond_temp,
                             p_3 / 1e5,
-                            roh_3
+                            roh_3,
                      )
 
               else:
@@ -1592,12 +1596,12 @@ def get_refrigeration_circuit(
               logger.debug(
                      "State point 3 calculated: "
                      "refrigerant=%s, p3=%.3f bar, h3=%.3f kJ/kg, "
-                     "t3=%.3f °C",
+                     "t3=%.3f °C, rho3=%.3f kg/m³",
                      ref_name,
                      p_3 / 1e5,
                      h_3 / 1000,
                      t_3,
-                     roh_3
+                     roh_3,
               )
 
               # ====================================================================
@@ -1612,7 +1616,7 @@ def get_refrigeration_circuit(
 
               t_isentrop = CP.PropsSI("T", "P", p_2, "S", s_2, coolprop_ref_name)
               h_isentrop = CP.PropsSI("H", "T", t_isentrop, "P|gas", p_2, coolprop_ref_name)
-              
+
               h_2 = ((h_isentrop - h_1) / efficiency) + h_1
               t_2 = (CP.PropsSI("T", "P", p_2, "H", h_2, coolprop_ref_name) - 273.15)
               roh_2 = CP.PropsSI("D", "P", p_2, "H", h_2, coolprop_ref_name)
@@ -1620,7 +1624,7 @@ def get_refrigeration_circuit(
               logger.debug(
                      "State point 2 calculated: "
                      "refrigerant=%s, p2=%.3f bar, h2=%.3f kJ/kg, "
-                     "t2=%.3f °C, efficiency=%s",
+                     "rho2=%.3f, t2=%.3f °C, efficiency=%.3f",
                      ref_name,
                      p_2 / 1e5,
                      h_2 / 1000,
@@ -1653,17 +1657,17 @@ def get_refrigeration_circuit(
                      h1=h_1 / 1000,
                      t1=t_1,
                      roh1=roh_1,
-                     
+
                      p2=p_2 / 10**5,
                      h2=h_2 / 1000,
                      t2=t_2,
                      roh2=roh_2,
-                     
+
                      p3=p_3 / 10**5,
                      h3=h_3 / 1000,
                      t3=t_3,
                      roh3=roh_3,
-                     
+
                      p4=p_1 / 10**5,
                      h4=h_3 / 1000,
                      t4=t_4,

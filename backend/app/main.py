@@ -1,16 +1,10 @@
 import os
 from pathlib import Path
 
+from api import export, isotherm, refrigerant, refrigeratorcircuit
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
-
-
-from api import refrigerant
-from api import isotherm
-from api import refrigeratorcircuit
-from api import export
-
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR / "static"
@@ -35,7 +29,7 @@ if not IS_PRODUCTION:
         "http://localhost:4200",
         "http://127.0.0.1:4200",
     ]
-    
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
@@ -46,15 +40,15 @@ if not IS_PRODUCTION:
 
 
 if IS_PRODUCTION:
-    
+
     INDEX_FILE = FRONTEND_DIR / "index.html"
-    
+
     if not INDEX_FILE.is_file():
         raise RuntimeError(
             f"Angular build is missing: {INDEX_FILE}"
         )
-    
-    
+
+
     # redirect url with / at end to /logph
     @app.get("/", include_in_schema=False)
     async def root():

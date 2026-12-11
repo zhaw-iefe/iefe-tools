@@ -26,24 +26,24 @@ export class Dashboard {
 
   snackBar = inject(MatSnackBar)
 
-  selected: number = 0; // id of refrigerant
-  refrigerant_name: string = '';
-  refrigerant_suffix: string = '';
-  refrigerant_GWP: string = '';
-  refrigerant_PFOA: string = '';
+  selected = 0; // id of refrigerant
+  refrigerant_name = '';
+  refrigerant_suffix = '';
+  refrigerant_GWP = '';
+  refrigerant_PFOA = '';
   refrigerants: Refrigerant[] = [];
   refrigeration_service = inject(RefrigerantService); // make instance of refrigeration service for http calls
   export_service = inject(ExportService)
 
   // distinction between use cases of source and sink temperature
-  ambAirUsed: boolean = false; // default is that source / sink are not bound to ambient air
+  ambAirUsed = false; // default is that source / sink are not bound to ambient air
   ambAirUsage = 'Sink'; // when ambient air is used, default is that amb air is sink
 
-  ambTemperature: number = 23; // default ambient temperature
-  evapTemp: number = 7; // default evaporation temperature
-  condTemp: number = 35; // default condensation temperature
-  superheat: number = 3; // default superheat
-  subcool: number = 3; // default subcool 
+  ambTemperature = 23; // default ambient temperature
+  evapTemp = 7; // default evaporation temperature
+  condTemp = 35; // default condensation temperature
+  superheat = 3; // default superheat
+  subcool = 3; // default subcool 
   compressorEff = 0.7; // isentropic efficiency of compressor 
   engineEff = 0.9; // engine efficiency of engine powering compressor
   refrigerator_circuit!: RefrigerationCircuit; // instance of refrigeration circuit marked with ! as definitly
@@ -189,9 +189,9 @@ export class Dashboard {
 
   getRefrigeratorCircuit() {
     // check which case is here, make the validation and service call accordingly
-    var usedEvapTemp: number = 0;
-    var usedCondTemp: number = 0;
-    var useCase: number = 0;
+    let usedEvapTemp = 0;
+    let usedCondTemp = 0;
+    let useCase = 0;
 
     usedEvapTemp = this.evapTemp;
     usedCondTemp = this.condTemp;
@@ -271,7 +271,7 @@ export class Dashboard {
         this.power = power;
       }
 
-      var massflow = 0;
+      let massflow = 0;
 
       if (this.powerType == 'Q0') {
         massflow = this.power / (this.refrigerator_circuit.h1 - this.refrigerator_circuit.h4);

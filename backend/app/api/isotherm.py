@@ -1,7 +1,13 @@
+from typing import Annotated
+
 from fastapi import APIRouter, HTTPException, Path
 from schemas.isotherm import IsothermRead
-from services.refrigerant_service import ALLOWED_REFRIGERANTS, MAX_AMB_TEMP, MIN_AMB_TEMP, get_amb_iso
-from typing import Annotated
+from services.refrigerant_service import (
+    ALLOWED_REFRIGERANTS,
+    MAX_AMB_TEMP,
+    MIN_AMB_TEMP,
+    get_amb_iso,
+)
 
 router = APIRouter()
 

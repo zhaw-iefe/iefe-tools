@@ -1,16 +1,15 @@
 
-from pathlib import Path
-from datetime import datetime
 import base64
 import binascii
 import logging
+from datetime import datetime
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from weasyprint import HTML
-
 from models.report_model import PNG_PREFIX, PdfRequest
+from weasyprint import HTML
 
 router = APIRouter()
 logger = logging.getLogger(__name__)

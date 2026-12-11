@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, PLATFORM_ID, ViewChild, inject } from '@angular/core';
 import { Refrigerant } from '../models/refrigerant.model';
 import { RefrigerationCircuit } from '../models/refrigeration.circuit.model';
 import { Isotherm } from '../models/isotherm.model';
@@ -7,14 +7,14 @@ import { isPlatformBrowser } from '@angular/common';
 
 
 @Component({
-  selector: 'logph-chart-component',
+  selector: 'app-logph-chart-component',
   imports: [],
   templateUrl: './logph-chart-component.html',
   styleUrl: './logph-chart-component.css'
 })
 export class LogphChartComponent implements AfterViewInit {
+  private platformId = inject(PLATFORM_ID);
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) { }
 
   @ViewChild('chartDiv', { static: true }) chartDiv!: ElementRef;
 
@@ -75,7 +75,7 @@ export class LogphChartComponent implements AfterViewInit {
         name: 'Custom Reset',
         icon: this.plotly.Icons.home,
 
-        click: (gd: any) => {
+        click: () => {
           this.resetToRefrigerationCircuitView()
         }
       };
@@ -136,8 +136,8 @@ export class LogphChartComponent implements AfterViewInit {
     this.data = [];
     this.ref = ref;
 
-    var y_start: number = 0
-    var y_end: number = 0
+    let y_start = 0
+    let y_end = 0
 
     if (ref.name === 'R744') {
       y_start = Math.log10(ref.p_diagram_start);
@@ -147,25 +147,22 @@ export class LogphChartComponent implements AfterViewInit {
 
     y_end = (Math.log10(ref.p_crit) - 5) * 1.1;
 
-    var x_start: number = 0;
-    var x_end: number = 0;
+    let x_start = 0;
+    let x_end = 0;
 
     x_start = ref.h_boilingline[0] - 50;
-
-    x_end = Math.max.apply(Math, ref.h_dewline.map(function (o) { return o; })) + 50
+    x_end = (ref.h_dewline.length ? Math.max(...ref.h_dewline) : 0) + 50;
 
 
     // plot isentropics and add to first position in data array, so that it is only shown until the boiling / dewline
-    var i = 0
-    var shown = false
+    let i = 0
     for (const isentropic of ref.isentropics) {
-      shown = false;
       const x = isentropic.h_isentropic;
       const y = isentropic.p_isentropic;
 
       const name = isentropic.name.endsWith('0') ? isentropic.name.slice(0, -1) : isentropic.name
 
-      var isent = {
+      const isent = {
         x: x,
         y: y,
         name: 'Isentropics',
@@ -193,7 +190,7 @@ export class LogphChartComponent implements AfterViewInit {
     }
 
 
-    var boiling_line = {
+    const boiling_line = {
       x: ref.h_boilingline,
       y: ref.p_boilingline,
       name: 'Boiling line',
@@ -216,7 +213,7 @@ export class LogphChartComponent implements AfterViewInit {
         'p: %{y:.1f} bar'
     }
 
-    var dewline = {
+    const dewline = {
       x: ref.h_dewline,
       y: ref.p_dewline,
       name: 'Dew line',
@@ -241,7 +238,7 @@ export class LogphChartComponent implements AfterViewInit {
         'p: %{y:.1f} bar'
     }
 
-    var under_boiling_under_dew_line = {
+    const under_boiling_under_dew_line = {
       x: [ref.h_boilingline[1], 5000],
       y: [ref.p_boilingline[0], ref.p_boilingline[0]],
       name: 'hide isentropics underneath boiling/dew line',
@@ -259,7 +256,7 @@ export class LogphChartComponent implements AfterViewInit {
     this.data.push(boiling_line, dewline, under_boiling_under_dew_line);
 
     // manually make the grid to show in the area of the filled form
-    var h_points: number[] = [];
+    const h_points: number[] = [];
     let h_current = Math.ceil(x_start / 50) * 50 - 100;
     while (h_current <= x_end + 100) {
       h_points.push(h_current);
@@ -267,7 +264,7 @@ export class LogphChartComponent implements AfterViewInit {
     }
 
     h_points.forEach((h_point) => {
-      var h_grid_line = {
+      const h_grid_line = {
         x: [h_point, h_point],
         y: [0, 500],
         mode: 'line',
@@ -284,10 +281,10 @@ export class LogphChartComponent implements AfterViewInit {
 
 
     // create list of all log values along the y-axis to display the axis grid over the filled area
-    var p_points = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200];
+    const p_points = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200];
 
     p_points.forEach((p_point) => {
-      var p_grid_line = {
+      const p_grid_line = {
         x: [0, 2000],
         y: [p_point, p_point],
         mode: 'line',
@@ -322,7 +319,7 @@ export class LogphChartComponent implements AfterViewInit {
       const text_merged = text_h.map((v, i) => v ?? text_p[i]);
       const temperature = isotherm.temperature - 273;
 
-      var isoth = {
+      const isoth = {
         x: x,
         y: y,
         name: 'Isotherms',
@@ -367,7 +364,7 @@ export class LogphChartComponent implements AfterViewInit {
           ['x=0.9', 'x=0.8', 'x=0.7', 'x=0.6', 'x=0.5', 'x=0.4', 'x=0.3', 'x=0.2', 'x=0.1']
       ;
 
-    var j = 0
+    let j = 0
 
     // Initiale Position der Beschriftung
     const initialY = ref.p_diagram_start + 0.1;
@@ -448,7 +445,7 @@ export class LogphChartComponent implements AfterViewInit {
       j += 1
     }
 
-    var critPoint = {
+    const critPoint = {
       x: [ref.h_crit],
       y: [ref.p_crit / 100000],
       customdata: [[ref.T_crit - 273.15]],
@@ -540,7 +537,7 @@ export class LogphChartComponent implements AfterViewInit {
   }
 
 
-  plotRefrigerationCircuit(refCircuit: RefrigerationCircuit, oldUseCase: number, useCase: number, small_enthalpy_margin: boolean = false) {
+  plotRefrigerationCircuit(refCircuit: RefrigerationCircuit, oldUseCase: number, useCase: number, small_enthalpy_margin = false) {
     this.savedRefrigerationCircuit = refCircuit;
     const x = [refCircuit.h1, refCircuit.h2, refCircuit.h3, refCircuit.h4, refCircuit.h1]
     const y = [refCircuit.p1, refCircuit.p2, refCircuit.p3, refCircuit.p4, refCircuit.p1]
@@ -552,7 +549,7 @@ export class LogphChartComponent implements AfterViewInit {
       density[i]
     ]);
 
-    var refrigerationCircuit = {
+    const refrigerationCircuit = {
       x: x,
       y: y,
       customdata: customdata,
@@ -787,7 +784,7 @@ export class LogphChartComponent implements AfterViewInit {
 
   private setRefrigerationCircuitAxisRange(
     refCircuit: RefrigerationCircuit,
-    small_enthalpy_margin: boolean = false
+    small_enthalpy_margin = false
   ): void {
 
     const margin = small_enthalpy_margin ? 50 : 100;

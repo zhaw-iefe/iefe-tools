@@ -4,16 +4,16 @@
             Configuration
         </mat-card-title>
         <mat-card-content>
-            <form-component (refrigerantSelected)="plotLogPh($event)" (ambAirUsed)="setAmbAirUsed($event)"
+            <app-form-component (refrigerantSelected)="plotLogPh($event)" (ambAirUsed)="setAmbAirUsed($event)"
                 (ambAirUsage)="setAmbAirUsage($event)" (ambTemp)="setAmbTemp(false, $event)"
                 (evapTemp)="setEvapTemp($event)" (condTemp)="setCondTemp($event)" (superheat)="setSuperheat($event)"
                 (subcool)="setSubcool($event)" (compressorEfficiency)="setCompEff($event)"
                 (engineEfficiency)="setEngineEff($event)" (power)="calculateEnergyBalance($event)"
-                (powerType)="setPowerType($event)" (validationError)="removeRefCycleFromPlot($event)"></form-component>
+                (powerType)="setPowerType($event)" (validationError)="removeRefCycleFromPlot($event)"></app-form-component>
         </mat-card-content>
     </mat-card>
     <mat-card class="logph-card">
-        <logph-chart-component #chart></logph-chart-component>
+        <app-logph-chart-component #chart></app-logph-chart-component>
     </mat-card>
     <mat-card class="scheme-card">
         <mat-card-title>

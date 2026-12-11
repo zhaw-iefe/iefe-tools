@@ -1,4 +1,4 @@
-import { Inject, inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, of, tap, throwError } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
@@ -9,15 +9,12 @@ import { environment } from '../../environments/environment';
     providedIn: 'root'
 })
 export class ExportService {
+    private platformId = inject(PLATFORM_ID);
+
 
     private apiURL = environment.apiUrl;
     private exportURL = this.apiURL + '/api/export/'
     private http = inject(HttpClient)
-
-
-    constructor(
-        @Inject(PLATFORM_ID) private platformId: Object
-    ) { }
 
     export_pdf(payload: any) {
         if (!isPlatformBrowser(this.platformId)) {

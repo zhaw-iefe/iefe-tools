@@ -22,6 +22,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      # Python setup
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -29,6 +30,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
 
+      # Node.js setup
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -36,34 +38,80 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      # Install Python dependencies and quality tools
       - name: Install Python dependencies
-        run: python -m pip install -r backend/requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt
+          python -m pip install ruff mypy pytest pip-audit
 
+      # Backend code quality
+      - name: Python Lint
+        run: ruff check backend/app
+
+      - name: Python Type Check
+        run: python -m mypy --explicit-package-bases --config-file pyproject.toml backend/app
+
+      # Build Angular and prepare FastAPI static files
       - name: Build Angular and prepare FastAPI static files
         run: bash scripts/build-release.sh
 
+      # Frontend quality checks
+      - name: Angular Lint
+        working-directory: frontend
+        run: npm run lint
+
+      #- name: Angular Unit Tests
+      #  working-directory: frontend
+      #  run: npm test -- --watch=false
+
+      # Backend tests
+      #- name: FastAPI Unit and API Tests
+      #  working-directory: backend
+      #  run: pytest
+
+      # Security checks
+      #- name: Python Dependency Security Audit
+      #  run: pip-audit -r backend/requirements.txt
+
+      #- name: NPM Dependency Security Audit
+      #  working-directory: frontend
+      #  run: npm audit --audit-level=high
+
+      # Validate original FastAPI application
       - name: Validate FastAPI imports
         working-directory: backend/app
         env:
           APP_ENV: development
         run: python -c "from main import app; print(app.title)"
 
+      # Verify Angular output
       - name: Verify generated frontend
         run: test -f backend/app/static/index.html
 
+      # Prepare deployment package
       - name: Prepare release directory
         run: |
           mkdir release-build
 
-          # FastAPI application without Python cache files
           rsync -a \
             --exclude='__pycache__/' \
             --exclude='*.py[cod]' \
             backend/app/ release-build/
 
-          # Python dependencies
           cp backend/requirements.txt release-build/requirements.txt
 
+      # Validate actual deployment package
+      - name: Validate release package
+        working-directory: release-build
+        env:
+          APP_ENV: development
+        run: |
+          pip install -r requirements.txt
+          python -c "from main import app; print(app.title)"
+          test -f static/index.html
+
+      # Publish release branch
       - name: Publish release branch
         working-directory: release-build
         env:
