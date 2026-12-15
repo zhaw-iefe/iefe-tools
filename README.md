@@ -163,9 +163,7 @@ Falls neue Python-Abhängigkeiten hinzugefügt werden, muss die `requirements.tx
 
 ### 5.4 Backend starten
 
-Das Backend wird mit Uvicorn gestartet.
-
-Beispiel:
+Das Backend wird mit Uvicorn gestartet. Dazu in Ordner "backend/app" wechseln und die Zeile unten ausführen:
 
 ```bash
 uvicorn main:app --reload
