@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        /* Page setup */
+        @page {
+            size: A4;
+            margin: 70px 40px 70px 40px;
+
+            @bottom-left {
+                content: "ZHAW Institute of Energy Systems and Fluid Engineering, info.iefe@zhaw.ch";
+                font-size: 12px;
+                font-family: Arial, sans-serif;
+            }
+
+            @bottom-right {
+                content: "{{ date }}";
+                font-size: 12px;
+                font-family: Arial, sans-serif;
+            }
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* HEADER */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background-color: rgb(231, 242, 248);
+            padding: 10px 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+            line-height: 30px;
+        }
+
+        header img {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            height: 30px;
+        }
+
+        /* FOOTER */
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            padding: 0px 20px;
+            background-color: rgb(231, 242, 248);
+        }
+
+        /* CONTENT */
+
+        .page {
+            padding-top: 50px;
+            page-break-after: always;
+        }
+
+        .log-ph-section {
+            clear: both;
+            margin-top: 400px;
+        }
+
+        ul {
+            padding-left: 0;
+            /* remove default indentation */
+            margin-left: 0;
+            /* remove left margin */
+            list-style-position: inside;
+            /* bullets inside the text block */
+        }
+
+        ul li {
+            margin-bottom: 4px;
+            /* optional spacing between items */
+        }
+
+        h2 {
+            margin-top: 14px;
+            margin-bottom: 6px;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            page-break-inside: avoid;
+        }
+
+        th,
+        td {
+            border: 1px solid #333;
+            padding: 6px;
+            text-align: left;
+        }
+
+        /* TWO COLUMN SECTION */
+        .two-column {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .column {
+            float: left;
+            width: 48%;
+            margin-right: 4%;
+        }
+
+        .column:last-child {
+            margin-right: 0;
+        }
+
+        /* IMAGES */
+        .scheme {
+            width: 100%;
+            max-width: 500px;
+            display: block;
+            margin: 15px auto;
+        }
+
+        .logph {
+            width: 100%;
+            max-width: 700px;
+            display: block;
+            margin: 15px auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>IEFE Tools Report</h1>
+        <img src="{{ logoImg }}" alt="Logo">
+    </header>
+
+    <div class="page">
+        <ul>
+            {% for key, value in refrigerant.items() %}
+            <li>{{ key }}: {{ value }}</li>
+            {% endfor %}
+        </ul>
+
+        <h2>User Inputs</h2>
+        <table>
+            <tr>
+                <th>Label</th>
+                <th>Value</th>
+            </tr>
+
+            {% for row in userInputs %}
+            <tr>
+                <td>{{ row.label }}</td>
+                <td>
+                    {% if row.value == "true" %}
+                        Yes
+                    {% elif row.value == "false" %}
+                        No
+                    {% else %}
+                        {{ row.value }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        <h2>Refrigeration Cycle Scheme</h2>
+        <img src="{{ schemeImg }}" alt="scheme" class="scheme">
+    </div>
+    <div class="page">
+        <!-- SIDE BY SIDE TABLES -->
+        <div class="two-column">
+
+            <div class="column">
+                <h2>Energy Balance</h2>
+                <table>
+                    <tr>
+                        <th>Label</th>
+                        <th>Value</th>
+                    </tr>
+                    {% for row in energyBalance %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        <td>{{ row.value }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="column">
+                <h2>Refrigeration Circuit Points</h2>
+                <table>
+                    {% for row in refrigerationCircuitPoints %}
+                    <tr>
+                        <td rowspan="{{ row.values | length }}">{{ row.label }}</td>
+                        <td>{{ row.values[0] }}</td>
+                    </tr>
+                    {% for value in row.values[1:] %}
+                    <tr>
+                        <td>{{ value }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+        <div class="log-ph-section">
+            <h2>log p–h Diagram</h2>
+            <img src="{{ logphchartImg }}" alt="logph" class="logph">
+        </div>
+    </div>
+</body>
+
+</html>
